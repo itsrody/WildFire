@@ -62,6 +62,8 @@ def _cmd_build(args: argparse.Namespace) -> int:
         print(f"  parsed:             {result['total_parsed']}")
         print(f"  unique rules:       {result['unique_rules']}")
         print(f"  duplicates removed: {result['duplicates_removed']}")
+        if "directives_preserved" in result:
+            print(f"  directives kept:    {result['directives_preserved']}")
         print(f"  report:             {result['report']}")
         if result.get("index"):
             print("  sections:")

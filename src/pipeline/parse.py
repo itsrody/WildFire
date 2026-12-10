@@ -84,12 +84,21 @@ def parse_source(result: FetchResult) -> list[Rule]:
 
         # abp / ubo
         if stripped.startswith("!"):
-            # metadata-like comment lines: ! Title:, ! Version:, etc.
-            is_meta = ":" in stripped.split(" ", 2)[-1] if " " in stripped else False
-            # common metadata keys
+            # pre-parsing directives are structural and must be preserved in order
+            if stripped.startswith("!#"):
+                rules.append(
+                    Rule(
+                        raw=raw,
+                        text=stripped,
+                        type=RuleType.DIRECTIVE,
+                        source_id=result.source.id,
+                        category=result.source.category,
+                    )
+                )
+                continue
             meta_prefixes = (
                 "! Title:", "! Description:", "! Version:", "! Last modified:", "! Expires:",
-                "! Homepage:", "! License:", "! Author:", "! Homepage:", "! Redirect:",
+                "! Homepage:", "! License:", "! Author:", "! Redirect:",
                 "! Diff-Path:", "! Checksum:", "! URL:", "! Syntax:",
             )
             if any(stripped.startswith(p) for p in meta_prefixes):

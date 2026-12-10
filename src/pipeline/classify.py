@@ -43,7 +43,7 @@ def _has_cosmetic_marker(text: str) -> str | None:
 
 
 def classify_rule(rule: Rule) -> Rule:
-    if rule.type in {RuleType.COMMENT, RuleType.METADATA, RuleType.EMPTY}:
+    if rule.type in {RuleType.COMMENT, RuleType.METADATA, RuleType.EMPTY, RuleType.DIRECTIVE}:
         return rule
 
     text = rule.text.strip()
@@ -84,10 +84,18 @@ def classify_rule(rule: Rule) -> Rule:
         rule.type = RuleType.NETWORK_BLOCK
         return rule
 
-    # fallback: if no spaces and looks domain-ish, treat as network block pattern
-    if " " not in text and "." in text and not text.startswith("!"):
+    # common ABP path/pattern forms (seen in uBO lists): /path..., /path$opts, /path|
+    if text.startswith("/") and not text.startswith("//"):
+        rule.type = RuleType.NETWORK_ALLOW if text.startswith("@@") else RuleType.NETWORK_BLOCK
+        # @@ was already handled, but keep safe
+        if text.startswith("@@/"):
+            rule.type = RuleType.NETWORK_ALLOW
+        return rule
+
+    # fallback: common URL/path/query patterns used by ABP/uBO lists
+    if " " not in text and not text.startswith("!") and any(c in text for c in (".", "/", "^", "*", "?", "=", "&", "|")):
         rule.type = RuleType.NETWORK_BLOCK
-        rule.meta["loose_domain"] = True
+        rule.meta["pattern_fallback"] = True
         return rule
 
     # last resort

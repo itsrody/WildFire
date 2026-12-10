@@ -10,6 +10,7 @@ class RuleType(str, Enum):
     NETWORK_ALLOW = "network_allow"
     COSMETIC_ELEMENT = "cosmetic_element"
     COSMETIC_SCRIPTLET = "cosmetic_scriptlet"
+    DIRECTIVE = "directive"  # !#if / !#else / !#endif / !#include (structural, must preserve order)
     COMMENT = "comment"
     METADATA = "metadata"
     EMPTY = "empty"

@@ -69,14 +69,67 @@ async def build(
         }
         parse_stats["total_parsed"] += len(processed)
 
-    # dedupe (drops comments/metadata/empties from body)
-    unique_rules, dedupe_stats = dedupe_rules(all_rules)
+    # process in structural segments: directives split segments and must remain in place.
+    ordered_rules = []
+    index: dict = {}
+    dedupe_stats = {"input_rules": len(all_rules), "deduped_duplicates": 0, "unique_rules": 0, "directives_kept": 0}
+    segment: list = []
 
-    # analyze post-dedupe
-    analysis = analyze(unique_rules, source_ids=[s.id for s in sources if s.enabled])
+    seen_keys: dict = {}
+    if_depth = 0
 
-    # index/sort
-    ordered_rules, index = index_rules(unique_rules)
+    def flush_segment(sort_segment: bool, allow_global_dedupe: bool) -> None:
+        nonlocal segment, ordered_rules, index, dedupe_stats
+        if not segment:
+            return
+        # Only dedupe globally outside conditional blocks. Inside !#if blocks, preserve
+        # order and avoid cross-boundary dedupe that could change conditional semantics.
+        if allow_global_dedupe:
+            unique, stats = dedupe_rules(segment, seen=seen_keys)
+        else:
+            unique, stats = dedupe_rules(segment, seen=None)
+        if sort_segment:
+            seg_ordered, seg_index = index_rules(unique)
+        else:
+            seg_ordered = unique
+            seg_index = {}
+            for r in unique:
+                k = r.type.value
+                seg_index.setdefault(k, {"title": k, "count": 0, "domains": 0})
+                seg_index[k]["count"] += 1
+        ordered_rules.extend(seg_ordered)
+        for k, v in seg_index.items():
+            if k not in index:
+                index[k] = {"title": v.get("title", k), "count": 0, "domains": 0}
+            index[k]["count"] += v.get("count", 0)
+            index[k]["domains"] = index[k].get("domains", 0) + v.get("domains", 0)
+        for k in ("deduped_duplicates", "unique_rules", "directives_kept"):
+            dedupe_stats[k] += stats.get(k, 0)
+        segment = []
+
+    for rule in all_rules:
+        if rule.type == RuleType.DIRECTIVE:
+            # Flush current segment with policy based on current context.
+            flush_segment(sort_segment=(if_depth == 0), allow_global_dedupe=(if_depth == 0))
+            d = rule
+            d.origin_sources = [d.source_id]
+            ordered_rules.append(d)
+            dedupe_stats["directives_kept"] += 1
+            index.setdefault("directive", {"title": "Preprocessor directives", "count": 0, "domains": 0})
+            index["directive"]["count"] += 1
+            text = d.text.strip().lower()
+            if text.startswith("!#if"):
+                if_depth += 1
+            elif text.startswith("!#endif") and if_depth > 0:
+                if_depth -= 1
+            # !#else / !#include do not alter nesting depth
+            continue
+        segment.append(rule)
+    flush_segment(sort_segment=(if_depth == 0), allow_global_dedupe=(if_depth == 0))
+
+    # analyze post-dedupe/ordering (excluding directives/comments/meta already dropped)
+    analysis = analyze([r for r in ordered_rules if r.type != RuleType.DIRECTIVE],
+                       source_ids=[s.id for s in sources if s.enabled])
 
     # emit
     list_text = emit_list(
@@ -99,12 +152,14 @@ async def build(
     write_text(out_path, list_text)
     write_text(report_path, report_text)
 
+    non_directive = [r for r in ordered_rules if r.type != RuleType.DIRECTIVE]
     return {
         "out": str(out_path),
         "report": str(report_path),
         "sources": len([s for s in sources if s.enabled]),
         "total_parsed": parse_stats["total_parsed"],
-        "unique_rules": len(ordered_rules),
+        "unique_rules": len(non_directive),
+        "directives_preserved": dedupe_stats.get("directives_kept", 0),
         "duplicates_removed": dedupe_stats["deduped_duplicates"],
         "index": index,
     }

@@ -3,21 +3,28 @@ from __future__ import annotations
 from ..models import Rule, RuleType
 
 
-def dedupe_rules(rules: list[Rule]) -> tuple[list[Rule], dict]:
-    """Exact dedupe by canonical key. Preserves first-seen order.
+def dedupe_rules(rules: list[Rule], seen: dict[str, Rule] | None = None) -> tuple[list[Rule], dict]:
+    """Exact dedupe by canonical key.
 
-    Comments/metadata/empty lines are not globally deduped except exact-empty collapse
-    (we drop empties). Metadata from sources is dropped from the merged body; the emitter
-    generates its own header.
+    - Drops comments/metadata/empties from merged body (emitter generates header).
+    - Preserves pre-parsing directives (`!#...`) in place and never dedupes them.
+    - Dedupes rules by key; pass a shared `seen` dict across segments to dedupe globally
+      without reordering across structural directive boundaries.
     """
-    seen: dict[str, Rule] = {}
+    if seen is None:
+        seen = {}
     out: list[Rule] = []
     duplicates = 0
     kept = 0
+    directives_kept = 0
 
     for rule in rules:
         if rule.type in {RuleType.EMPTY, RuleType.COMMENT, RuleType.METADATA}:
-            # skip: emitter will create canonical header; keep stats via caller
+            continue
+        if rule.type == RuleType.DIRECTIVE:
+            rule.origin_sources = [rule.source_id]
+            out.append(rule)
+            directives_kept += 1
             continue
         key = rule.key or f"{rule.type.value}:{rule.text}"
         if key in seen:
@@ -35,5 +42,6 @@ def dedupe_rules(rules: list[Rule]) -> tuple[list[Rule], dict]:
         "input_rules": len(rules),
         "deduped_duplicates": duplicates,
         "unique_rules": kept,
+        "directives_kept": directives_kept,
     }
     return out, stats

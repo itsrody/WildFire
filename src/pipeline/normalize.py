@@ -49,10 +49,14 @@ def _normalize_cosmetic(text: str) -> str:
 
 def normalize_rule(rule: Rule) -> Rule:
     text = rule.text.strip()
-    if rule.type in {RuleType.COMMENT, RuleType.METADATA}:
-        # normalize trailing spaces but keep content
+    if rule.type in {RuleType.COMMENT, RuleType.METADATA, RuleType.DIRECTIVE}:
+        # normalize trailing spaces but keep content/semantics
         rule.text = text.rstrip()
-        rule.key = f"{rule.type.value}:{rule.text.lower()}"
+        # directives must not be deduped/merged by key logic; keep unique key
+        if rule.type == RuleType.DIRECTIVE:
+            rule.key = f"directive:{id(rule)}:{rule.text}"
+        else:
+            rule.key = f"{rule.type.value}:{rule.text.lower()}"
         return rule
     if rule.type == RuleType.EMPTY:
         rule.text = ""

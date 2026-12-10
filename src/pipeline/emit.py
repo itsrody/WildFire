@@ -27,7 +27,7 @@ def emit_list(
 ) -> str:
     ver = version or datetime.now(timezone.utc).strftime("%Y.%m.%d.%H%M")
     enabled_sources = [s for s in sources if s.enabled]
-    total = len(rules)
+    total = len([r for r in rules if r.type != RuleType.DIRECTIVE])
 
     header = [
         "! Title: " + title,
@@ -49,11 +49,16 @@ def emit_list(
 
     current: RuleType | None = None
     for rule in rules:
+        if rule.type == RuleType.DIRECTIVE:
+            # Structural preprocessor directive: emit as-is, do not force section markers around it.
+            lines.append(rule.text)
+            current = None
+            continue
         section = _section_for(rule)
         if section != current:
             current = section
             sec_title = SECTION_TITLES.get(section, section.value)
-            count = sum(1 for r in rules if _section_for(r) == section)
+            count = sum(1 for r in rules if r.type != RuleType.DIRECTIVE and _section_for(r) == section)
             lines.append("")
             lines.append(f"! ===== {sec_title} ({count}) =====")
         lines.append(rule.text)

@@ -91,3 +91,19 @@ def test_index_sorts_deterministically():
     texts = [r.text for r in ordered]
     assert texts == ["||a.example.com^", "||m.example.com^", "||z.example.com^"]
     assert index["network_block"]["count"] == 3
+
+def test_directives_preserved_as_directive_type():
+    text = "!#if env_firefox\n||a.example^\n!#endif\n"
+    rules = [classify_rule(normalize_rule(r)) for r in parse_source(make_result(text))]
+    types = [r.type for r in rules if r.text]
+    assert types[0] == RuleType.DIRECTIVE
+    assert types[-1] == RuleType.DIRECTIVE
+
+
+def test_path_network_patterns_classified():
+    text = "/wp-content/plugins/foo/*\n@@/allowed/path.js$script\n&ii=fingerprintjs-pro-react\n"
+    rules = [classify_rule(normalize_rule(r)) for r in parse_source(make_result(text))]
+    by_text = {r.text: r.type for r in rules if r.text}
+    assert by_text["/wp-content/plugins/foo/*"] == RuleType.NETWORK_BLOCK
+    assert by_text["@@/allowed/path.js$script"] == RuleType.NETWORK_ALLOW
+    assert by_text["&ii=fingerprintjs-pro-react"] == RuleType.NETWORK_BLOCK
