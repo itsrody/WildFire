@@ -2,6 +2,10 @@
 
 Wildfire builds an optimized, deduplicated, well-indexed filter list for **uBlock Origin** by fetching, analyzing, classifying, and merging third-party filter sources.
 
+## Goal
+
+Build one uBlock Origin list composed from multiple 3p lists, but make it perform like a 1p list: a single deterministic subscription with safe dedupe/indexing, minimal redundancy/conflicts, and auditable quality.
+
 ## Status
 
 Early MVP scaffold:

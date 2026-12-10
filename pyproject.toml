@@ -1,7 +1,7 @@
 [project]
 name = "wildfire"
 version = "0.1.0"
-description = "Build an optimized, deduplicated, well-indexed filter list for uBlock Origin from 3p sources"
+description = "Build one uBlock Origin list from 3p sources that performs like a 1p list"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
