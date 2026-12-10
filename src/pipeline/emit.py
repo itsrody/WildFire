@@ -80,6 +80,7 @@ def emit_report(
     verification: dict | None = None,
     provenance: dict | None = None,
     rewrite: dict | None = None,
+    tokenization: dict | None = None,
 ) -> str:
     report = {
         "generated_at": _now(),
@@ -110,6 +111,8 @@ def emit_report(
         report["provenance"] = provenance
     if rewrite is not None:
         report["rewrite"] = rewrite
+    if tokenization is not None:
+        report["tokenization"] = tokenization
     return json.dumps(report, ensure_ascii=False, indent=2) + "\n"
 
 

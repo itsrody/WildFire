@@ -5,6 +5,7 @@ from collections import Counter, defaultdict
 
 from ..models import Rule, RuleType
 from .rewrite import detect_adguard_leftovers, detect_rewrite_candidates
+from .tokenize import extract_tokens
 
 
 def _network_key(rule: Rule) -> str:
@@ -57,6 +58,7 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
         "hosts_line_leftovers": 0,
         "wildcard_redundant_sequences": 0,
         "abp_legacy_option_aliases": 0,
+        "untokenizable_network_rules": 0,
     }
     lint_examples: dict[str, list[str]] = {k: [] for k in lint.keys()}
 
@@ -102,6 +104,13 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
             if is_regex:
                 lint["regex_network_rules"] += 1
                 if len(lint_examples["regex_network_rules"]) < 20: lint_examples["regex_network_rules"].append(text)
+            # Tokenization helps onBeforeRequest-style dispatch/indexing in uBO.
+            # Flag network rules that yield no usable token (rare but perf-relevant).
+            toks = extract_tokens(text)
+            if not toks and not is_regex:
+                lint["untokenizable_network_rules"] += 1
+                if len(lint_examples["untokenizable_network_rules"]) < 20:
+                    lint_examples["untokenizable_network_rules"].append(text)
             if _has_option(text, "important"):
                 lint["important_rules"] += 1
                 if len(lint_examples["important_rules"]) < 20: lint_examples["important_rules"].append(text)

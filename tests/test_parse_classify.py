@@ -16,6 +16,7 @@ from wildfire.pipeline.normalize import normalize_rule
 from wildfire.pipeline.dedupe import dedupe_rules
 from wildfire.pipeline.index import index_rules
 from wildfire.pipeline.rewrite import rewrite_rule
+from wildfire.pipeline.tokenize import tokenize_rule
 
 
 def make_result(text: str, kind: str = "abp", sid: str = "t") -> FetchResult:
@@ -175,6 +176,16 @@ def test_wildcard_collapse_rewrite_safe():
     r = normalize_rule(r)
     assert r.text == "||example.com/*/ads/*.js^$3p,script"
     assert r.meta.get('wildcard') is True
+
+def test_network_rule_tokenization_metadata():
+    text = "||ads.example.com/path/track.js^$script,3p\n"
+    r = parse_source(make_result(text))[0]
+    r = classify_rule(r)
+    r = normalize_rule(r)
+    r = tokenize_rule(r)
+    assert r.meta.get('tokenizable') is True
+    assert 'example' in (r.meta.get('tokens') or [])
+    assert r.meta.get('primary_token')
 
 
 def test_abp_option_aliases_rewritten():

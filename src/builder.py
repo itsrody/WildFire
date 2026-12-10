@@ -15,6 +15,7 @@ from .pipeline.index import index_rules
 from .pipeline.normalize import normalize_rule
 from .pipeline.parse import parse_source
 from .pipeline.rewrite import rewrite_rule
+from .pipeline.tokenize import tokenize_rule
 
 
 def _fetch_result_meta(r) -> dict:
@@ -57,7 +58,7 @@ async def build(
     rewrite_stats = {"rules_rewritten": 0, "rewrites_by_kind": {}, "examples": []}
     for fr in fetch_results:
         parsed = parse_source(fr)
-        # classify + rewrite (AdGuard->uBO safe) + reclassify + normalize
+        # classify + rewrite (safe) + reclassify + normalize + tokenize
         processed = []
         type_counts: dict[str, int] = {}
         for rule in parsed:
@@ -79,6 +80,7 @@ async def build(
                 # reclassify after syntax rewrite
                 rule = classify_rule(rule)
             rule = normalize_rule(rule)
+            rule = tokenize_rule(rule)
             processed.append(rule)
             type_counts[rule.type.value] = type_counts.get(rule.type.value, 0) + 1
         all_rules.extend(processed)
@@ -163,6 +165,26 @@ async def build(
     analysis = analyze(non_directive,
                        source_ids=[s.id for s in sources if s.enabled])
 
+    # tokenization summary for onBeforeRequest-style dispatch readiness
+    net_rules = [r for r in non_directive if r.type in {RuleType.NETWORK_BLOCK, RuleType.NETWORK_ALLOW}]
+    tokenized = [r for r in net_rules if r.meta.get("tokenizable")]
+    untokenized = [r for r in net_rules if not r.meta.get("tokenizable")]
+    token_bucket_sizes: dict[str, int] = {}
+    for r in tokenized:
+        pt = r.meta.get("primary_token")
+        if not pt:
+            continue
+        token_bucket_sizes[pt] = token_bucket_sizes.get(pt, 0) + 1
+    top_buckets = sorted(token_bucket_sizes.items(), key=lambda kv: (-kv[1], kv[0]))[:20]
+    tokenization = {
+        "network_rules": len(net_rules),
+        "tokenizable_network_rules": len(tokenized),
+        "untokenizable_network_rules": len(untokenized),
+        "tokenizable_pct": round((len(tokenized) / len(net_rules) * 100), 2) if net_rules else 100.0,
+        "untokenizable_examples": [r.text for r in untokenized[:20]],
+        "top_primary_token_buckets": [{"token": k, "count": v} for k, v in top_buckets],
+    }
+
     # emit
     list_text = emit_list(
         ordered_rules,
@@ -186,6 +208,7 @@ async def build(
             "directives_preserved": dedupe_stats.get("directives_kept", 0),
         },
         rewrite=rewrite_stats,
+        tokenization=tokenization,
     )
 
     provenance_out = None
