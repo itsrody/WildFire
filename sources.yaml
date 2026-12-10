@@ -80,45 +80,45 @@ sources:
     trust: high
     homepage: https://github.com/AdguardTeam/AdguardFilters
 
-  - id: adguard-turkish-ubo
-    name: AdGuard Turkish filter (Optimized for uBO)
+  - id: easyprivacy-optimized-ubo
+    name: EasyPrivacy (Optimized for uBO)
     url: https://filters.adtidy.org/extension/ublock/filters/118_optimized.txt
     kind: abp
-    category: regional
+    category: privacy
     trust: medium
-    homepage: https://github.com/AdguardTeam/AdguardFilters
+    homepage: https://easylist.to/
 
-  - id: adguard-fanboy-annoyances-ubo
-    name: AdGuard Fanboy's Annoyances (Optimized for uBO)
+  - id: fanboy-annoyances-optimized-ubo
+    name: Fanboy's Annoyances (Optimized for uBO)
     url: https://filters.adtidy.org/extension/ublock/filters/122_optimized.txt
     kind: abp
     category: annoyance
     trust: medium
-    homepage: https://github.com/AdguardTeam/AdguardFilters
+    homepage: https://easylist.to/
 
-  - id: adguard-online-malicious-url-blocklist-ubo
-    name: AdGuard Online Malicious URL Blocklist (Optimized for uBO)
+  - id: online-malicious-url-blocklist-ubo
+    name: Online Malicious URL Blocklist (Optimized for uBO)
     url: https://filters.adtidy.org/extension/ublock/filters/208_optimized.txt
+    kind: abp
+    category: malware
+    trust: medium
+    homepage: https://gitlab.com/malware-filter/urlhaus-filter
+
+  - id: phishing-url-blocklist-ubo
+    name: Phishing URL Blocklist (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/255_optimized.txt
     kind: abp
     category: malware
     trust: medium
     homepage: https://github.com/AdguardTeam/AdguardFilters
 
-  - id: adguard-spanish-portuguese-ubo
-    name: AdGuard Spanish/Portuguese filter (Optimized for uBO)
-    url: https://filters.adtidy.org/extension/ublock/filters/255_optimized.txt
-    kind: abp
-    category: regional
-    trust: medium
-    homepage: https://github.com/AdguardTeam/AdguardFilters
-
-  - id: adguard-cookie-notices-ubo
-    name: AdGuard Cookie Notices filter (Optimized for uBO)
+  - id: scam-blocklist-durablenapkin-ubo
+    name: Scam Blocklist by DurableNapkin (Optimized for uBO)
     url: https://filters.adtidy.org/extension/ublock/filters/256_optimized.txt
     kind: abp
-    category: annoyance
+    category: malware
     trust: medium
-    homepage: https://github.com/AdguardTeam/AdguardFilters
+    homepage: https://github.com/durablenapkin/scamblocklist
 
   - id: stevenblack-fakenews-gambling
     name: Steven Black hosts (fakenews + gambling)
