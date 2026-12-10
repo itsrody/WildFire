@@ -99,9 +99,117 @@ def _normalize_network(text: str) -> str:
     return pattern
 
 
+_COSMETIC_MARKERS = [
+    "#@$?#", "#$?#", "#@%#", "#%#", "#@?#", "#@#$#", "#@##", "#@#",
+    "##+js(", "#@#+js(", "#$#", "#?#", "##",
+]
+
+
+def _split_cosmetic(text: str) -> tuple[str, str, str] | None:
+    # returns (domains, marker, selector/body)
+    best = None
+    for m in _COSMETIC_MARKERS:
+        idx = text.find(m)
+        if idx == -1:
+            continue
+        if idx > 0 and text[idx - 1] == ":":
+            continue
+        if best is None or idx < best[0] or (idx == best[0] and len(m) > len(best[1])):
+            best = (idx, m)
+    if not best:
+        return None
+    idx, marker = best
+    return text[:idx], marker, text[idx + len(marker):]
+
+
+def _normalize_cosmetic_domains(domains: str) -> str:
+    if not domains:
+        return ""
+    # Trim spaces around commas; preserve domain tokens/case to avoid semantic surprises.
+    parts = [p.strip() for p in domains.split(",")]
+    out = [p for p in parts if p]
+    return ",".join(out)
+
+
+def _replace_outside_quotes(s: str, pattern: re.Pattern[str], repl: str) -> str:
+    out: list[str] = []
+    i = 0
+    quote: str | None = None
+    esc = False
+    while i < len(s):
+        ch = s[i]
+        if esc:
+            out.append(ch); esc = False; i += 1; continue
+        if ch == "\\":
+            out.append(ch); esc = True; i += 1; continue
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                quote = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            out.append(ch); quote = ch; i += 1; continue
+        m = pattern.match(s, i)
+        if m:
+            out.append(m.expand(repl))
+            i = m.end() if m.end() > i else i + 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+
+def _normalize_procedural_selector(selector: str) -> str:
+    """Conservative formatting for procedural/extended cosmetic selectors.
+
+    Preserves selector meaning: trims outer whitespace and normalizes only
+    operator-name -> '(' spacing outside quotes. Does NOT collapse/alter spaces
+    inside args (has-text/matches-css/xpath text can be whitespace-sensitive).
+    """
+    s = selector.strip()
+    if not s:
+        return s
+    # Only safe normalization outside quotes.
+    s = _replace_outside_quotes(
+        s,
+        re.compile(r":(has-text|has|matches-css(?:-before|-after)?|upward|xpath|nth-ancestor|watch-attr|remove-attr|remove-class|remove|style|min-text-length|matches-prop|matches-attr|matches-media|-abp-contains|-abp-has)\s+\("),
+        r":\1(",
+    )
+    return s
+
+
+
+
+
 def _normalize_cosmetic(text: str) -> str:
-    # keep selector/scriptlet payload intact; only trim outer whitespace
-    return text.strip()
+    parts = _split_cosmetic(text.strip())
+    if not parts:
+        return text.strip()
+    domains, marker, body = parts
+    domains_norm = _normalize_cosmetic_domains(domains)
+
+    # Scriptlets/AdGuard JS injections: preserve body except outer trim.
+    if "+js(" in marker or marker in ("#%#", "#@%#"):
+        return f"{domains_norm}{marker}{body.strip()}"
+
+    # Style-injection cosmetics: preserve body except outer trim.
+    if marker in ("#$#", "#@$#", "#$?#", "#@$?#"):
+        return f"{domains_norm}{marker}{body.strip()}"
+
+    # Procedural/extended cosmetic selectors (#?#/#@?# and uBO procedural pseudo-ops)
+    is_procedural = marker in ("#?#", "#@?#") or any(op in body for op in (
+        ":has-text(", ":has(", ":upward(", ":matches-css", ":xpath(", ":remove(", ":remove-attr(",
+        ":remove-class(", ":style(", ":nth-ancestor(", ":watch-attr(", ":min-text-length(", ":matches-prop(",
+        ":matches-attr(", ":matches-media(", ":-abp-contains(", ":-abp-has(",
+    ))
+    if is_procedural:
+        body_norm = _normalize_procedural_selector(body)
+        return f"{domains_norm}{marker}{body_norm}"
+
+    # Plain element-hiding cosmetics: preserve selector except outer trim.
+    return f"{domains_norm}{marker}{body.strip()}"
 
 
 def normalize_rule(rule: Rule) -> Rule:

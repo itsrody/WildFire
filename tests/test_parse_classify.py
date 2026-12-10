@@ -187,6 +187,18 @@ def test_network_rule_tokenization_metadata():
     assert 'example' in (r.meta.get('tokens') or [])
     assert r.meta.get('primary_token')
 
+def test_procedural_cosmetic_formatting_is_conservative():
+    text = "Example.com, Foo.com#?#div:has-text  (  Ad  ) > span:upward ( 2 )\n"
+    r = parse_source(make_result(text))[0]
+    r = classify_rule(r)
+    r = normalize_rule(r)
+    # domain separator trimmed, procedural operator spacing normalized, inner arg spacing preserved
+    assert r.text.startswith("Example.com,Foo.com#?#")
+    assert ":has-text(" in r.text
+    assert ":upward(" in r.text
+    assert "(  Ad  )" in r.text
+    assert "( 2 )" in r.text
+
 
 def test_abp_option_aliases_rewritten():
     text = "@@||example.com^$xmlhttprequest,first-party\n"
