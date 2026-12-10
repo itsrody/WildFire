@@ -47,6 +47,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
                 timeout=args.timeout,
                 title=args.title,
                 homepage=args.homepage,
+                provenance_out_path=args.provenance_out,
             )
         )
     except KeyboardInterrupt:
@@ -111,6 +112,8 @@ def _cmd_build(args: argparse.Namespace) -> int:
         if "directives_preserved" in result:
             print(f"  directives kept:    {result['directives_preserved']}")
         print(f"  report:             {result['report']}")
+        if result.get("provenance"):
+            print(f"  provenance:         {result['provenance']}")
         if verify:
             print(f"  verify (uBO):       {'PASS' if verify.get('ok') else 'FAIL'}")
         if result.get("index"):
@@ -138,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--title", default="Wildfire Optimized Filter List", help="List title")
     b.add_argument("--homepage", default="", help="Homepage URL for list header")
     b.add_argument("--json", action="store_true", help="Print result as JSON")
+    b.add_argument("--provenance-out", default=None, help="Optional JSONL path with per-kept-rule provenance (type,text,key,origin_sources,category)")
     b.add_argument("--verify", action="store_true", help="Run real uBO parse/load check via tests/ubo harness (requires npm install in tests/ubo)")
     b.add_argument("--verify-diff", action="store_true", help="Also run differential network decision check vs cached source baselines (requires --verify)")
     b.add_argument("--verify-requests", default="tests/ubo/corpus/requests.jsonl", help="Request corpus JSONL for diff verification")

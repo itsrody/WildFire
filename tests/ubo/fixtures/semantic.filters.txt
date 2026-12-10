@@ -8,3 +8,4 @@
 ||badfilter.semantic.test^$script,badfilter
 ||scoped.semantic.test^$script,domain=allowed.example
 ||onlythird.semantic.test^$third-party
+||CASEHOST.SEMANTIC.TEST^

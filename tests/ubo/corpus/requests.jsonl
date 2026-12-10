@@ -58,3 +58,5 @@
 {"url": "https://cdn.mozilla.org/app.js", "type": "script", "sourceUrl": "https://mozilla.org/", "expect": "noop", "comment": "benign control"}
 {"url": "https://iana.org/", "type": "document", "sourceUrl": "https://iana.org/", "expect": "noop", "comment": "benign control"}
 {"url": "https://cdn.iana.org/app.js", "type": "script", "sourceUrl": "https://iana.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://ads.example.com/asset.js", "type": "script", "sourceUrl": "https://sub.example.com/", "comment": "mixed-case/domain-like path sample (normalization safety)"}
+{"url": "https://tracker.example.org/asset.js", "type": "script", "sourceUrl": "https://Example.COM/", "comment": "mixed-case source URL sample"}

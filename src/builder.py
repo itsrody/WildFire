@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from dataclasses import asdict
 from pathlib import Path
 
@@ -44,6 +45,7 @@ async def build(
     timeout: float = 30.0,
     title: str = "Wildfire Optimized Filter List",
     homepage: str = "",
+    provenance_out_path: str | Path | None = None,
 ) -> dict:
     sources = load_sources(config_path)
     fetch_results = await fetch_sources(
@@ -168,9 +170,31 @@ async def build(
         },
     )
 
+    provenance_out = None
+    if provenance_out_path:
+        provenance_out = str(provenance_out_path)
+        p = Path(provenance_out)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("w", encoding="utf-8") as f:
+            for r in non_directive:
+                f.write(json.dumps({
+                    "type": r.type.value,
+                    "text": r.text,
+                    "key": r.key,
+                    "origin_sources": r.origin_sources or [r.source_id],
+                    "category": r.category,
+                }, ensure_ascii=False) + "\n")
+
+    # patch report with provenance artifact path if emitted
+    if provenance_out:
+        rep = json.loads(report_text)
+        rep.setdefault("provenance", {})["artifact"] = provenance_out
+        rep["provenance"]["artifact_format"] = "jsonl"
+        report_text = json.dumps(rep, ensure_ascii=False, indent=2) + "\n"
+
     write_text(out_path, list_text)
     write_text(report_path, report_text)
-    return {
+    result = {
         "out": str(out_path),
         "report": str(report_path),
         "sources": len([s for s in sources if s.enabled]),
@@ -181,6 +205,9 @@ async def build(
         "index": index,
         "baseline_cache_files": [str(cache_body_path(cache_dir, s.url)) for s in sources if s.enabled],
     }
+    if provenance_out:
+        result["provenance"] = provenance_out
+    return result
 
 
 def build_sync(**kwargs) -> dict:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 
 from ..models import Rule, RuleType
@@ -22,6 +23,13 @@ def _base_pattern(text: str) -> str:
     return t.split("$", 1)[0]
 
 
+def _has_option(text: str, name: str) -> bool:
+    if "$" not in text:
+        return False
+    opts = text.rsplit("$", 1)[-1].lower()
+    return re.search(rf"(^|,|~){re.escape(name.lower())}(=|,|$)", opts) is not None
+
+
 def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
     type_counts: Counter[str] = Counter()
     category_counts: Counter[str] = Counter()
@@ -30,6 +38,19 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
     conflicts: list[dict] = []
     near_collisions: list[dict] = []
     redundant_exception_candidates: list[dict] = []
+    lint: dict[str, int] = {
+        "regex_network_rules": 0,
+        "broad_exception_rules": 0,
+        "exception_rules": 0,
+        "important_rules": 0,
+        "removeparam_rules": 0,
+        "redirect_rules": 0,
+        "csp_rules": 0,
+        "replace_rules": 0,
+        "generic_cosmetic_rules": 0,
+        "scriptlet_rules": 0,
+    }
+    lint_examples: dict[str, list[str]] = {k: [] for k in lint.keys()}
 
     # conflict detection: same network pattern seen as both block and allow
     by_network_key: dict[str, set[RuleType]] = defaultdict(set)
@@ -44,17 +65,61 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
         source_counts[r.source_id] += 1
         if r.type == RuleType.INVALID:
             invalid.append({"source": r.source_id, "text": r.text, "raw": r.raw})
+
+        # Performance/quality lint signals (report-only; no auto-removal)
+        text = r.text
         if r.type in {RuleType.NETWORK_BLOCK, RuleType.NETWORK_ALLOW}:
+            is_regex = text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text)))
+            if is_regex:
+                lint["regex_network_rules"] += 1
+                if len(lint_examples["regex_network_rules"]) < 20: lint_examples["regex_network_rules"].append(text)
+            if _has_option(text, "important"):
+                lint["important_rules"] += 1
+                if len(lint_examples["important_rules"]) < 20: lint_examples["important_rules"].append(text)
+            if _has_option(text, "removeparam"):
+                lint["removeparam_rules"] += 1
+                if len(lint_examples["removeparam_rules"]) < 20: lint_examples["removeparam_rules"].append(text)
+            if _has_option(text, "redirect") or _has_option(text, "redirect-rule"):
+                lint["redirect_rules"] += 1
+                if len(lint_examples["redirect_rules"]) < 20: lint_examples["redirect_rules"].append(text)
+            if _has_option(text, "csp"):
+                lint["csp_rules"] += 1
+                if len(lint_examples["csp_rules"]) < 20: lint_examples["csp_rules"].append(text)
+            if _has_option(text, "replace"):
+                lint["replace_rules"] += 1
+                if len(lint_examples["replace_rules"]) < 20: lint_examples["replace_rules"].append(text)
+
             nk = _network_key(r)
             by_network_key[nk].add(r.type)
             if len(by_network_examples[nk]) < 4:
-                by_network_examples[nk].append(r.text)
+                by_network_examples[nk].append(text)
 
-            base = _base_pattern(r.text)
+            base = _base_pattern(text)
             kind = "allow" if r.type == RuleType.NETWORK_ALLOW else "block"
-            by_base[base][kind].add(r.text)
+            by_base[base][kind].add(text)
             if len(by_base_examples[base]) < 6:
-                by_base_examples[base].append(r.text)
+                by_base_examples[base].append(text)
+
+            if r.type == RuleType.NETWORK_ALLOW:
+                lint["exception_rules"] += 1
+                # Broad exception heuristic: @@||domain^ or @@||domain.tld/ with no narrowing options beyond very generic ones
+                base_no_opts = text[2:].split("$", 1)[0]
+                opts = text.split("$", 1)[1] if "$" in text else ""
+                narrow_tokens = ("domain=", "from=", "to=", "denyallow=", "script", "image", "xhr", "xmlhttprequest", "subdocument", "stylesheet", "font", "media", "object", "ping", "websocket", "method=")
+                has_narrow = any(tok in opts for tok in narrow_tokens)
+                looks_broad = base_no_opts.startswith("||") and (base_no_opts.endswith("^") or base_no_opts.endswith("^/"))
+                if looks_broad and not has_narrow:
+                    lint["broad_exception_rules"] += 1
+                    if len(lint_examples["broad_exception_rules"]) < 20: lint_examples["broad_exception_rules"].append(text)
+
+        elif r.type == RuleType.COSMETIC_ELEMENT:
+            # generic cosmetic (no domain before ## / #@# / #?# etc.) is often costly
+            if text.startswith(("#@#", "##", "#?#", "#@?#", "#$#", "#@$#")):
+                lint["generic_cosmetic_rules"] += 1
+                if len(lint_examples["generic_cosmetic_rules"]) < 20: lint_examples["generic_cosmetic_rules"].append(text)
+        elif r.type == RuleType.COSMETIC_SCRIPTLET:
+            lint["scriptlet_rules"] += 1
+            if len(lint_examples["scriptlet_rules"]) < 20: lint_examples["scriptlet_rules"].append(text)
 
     for nk, types in by_network_key.items():
         if RuleType.NETWORK_BLOCK in types and RuleType.NETWORK_ALLOW in types:
@@ -111,4 +176,6 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
         "near_collisions": near_collisions,
         "redundant_exception_candidate_count": len(redundant_exception_candidates),
         "redundant_exception_candidates": redundant_exception_candidates[:200],
+        "lint": lint,
+        "lint_examples": lint_examples,
     }

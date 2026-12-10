@@ -125,3 +125,5 @@ def test_analyze_reports_near_collisions_and_redundant_exceptions():
     report = analyze(unique)
     assert report["near_collision_count"] >= 1
     assert report["redundant_exception_candidate_count"] >= 1
+    assert "lint" in report
+    assert report["lint"]["exception_rules"] >= 1

@@ -8,3 +8,4 @@
 {"url":"https://scoped.semantic.test/x.js","type":"script","sourceUrl":"https://other.example/","expect":"noop","comment":"domain-scoped block does not match other domain"}
 {"url":"https://onlythird.semantic.test/x.js","type":"script","sourceUrl":"https://other.example/","expect":"block","comment":"third-party block matches third-party"}
 {"url":"https://onlythird.semantic.test/x.js","type":"script","sourceUrl":"https://onlythird.semantic.test/","expect":"noop","comment":"third-party block does not match first-party"}
+{"url":"https://casehost.semantic.test/a.js","type":"script","sourceUrl":"https://site.example/","expect":"block","comment":"host pattern case-insensitive match"}
