@@ -63,3 +63,67 @@ sources:
     category: multipurpose
     trust: high
     homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-tracking-protection-ubo
+    name: AdGuard Tracking Protection filter (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/3_optimized.txt
+    kind: abp
+    category: tracking
+    trust: high
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-annoyances-ubo
+    name: AdGuard Annoyances filter (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/14_optimized.txt
+    kind: abp
+    category: annoyance
+    trust: high
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-turkish-ubo
+    name: AdGuard Turkish filter (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/118_optimized.txt
+    kind: abp
+    category: regional
+    trust: medium
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-fanboy-annoyances-ubo
+    name: AdGuard Fanboy's Annoyances (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/122_optimized.txt
+    kind: abp
+    category: annoyance
+    trust: medium
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-online-malicious-url-blocklist-ubo
+    name: AdGuard Online Malicious URL Blocklist (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/208_optimized.txt
+    kind: abp
+    category: malware
+    trust: medium
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-spanish-portuguese-ubo
+    name: AdGuard Spanish/Portuguese filter (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/255_optimized.txt
+    kind: abp
+    category: regional
+    trust: medium
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: adguard-cookie-notices-ubo
+    name: AdGuard Cookie Notices filter (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/256_optimized.txt
+    kind: abp
+    category: annoyance
+    trust: medium
+    homepage: https://github.com/AdguardTeam/AdguardFilters
+
+  - id: stevenblack-fakenews-gambling
+    name: Steven Black hosts (fakenews + gambling)
+    url: https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling/hosts
+    kind: hosts
+    category: multipurpose
+    trust: medium
+    homepage: https://github.com/StevenBlack/hosts
