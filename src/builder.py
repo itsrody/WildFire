@@ -44,7 +44,7 @@ async def build(
     refresh: bool = False,
     concurrency: int = 6,
     timeout: float = 30.0,
-    title: str = "Wildfire Optimized Filter List",
+    title: str = "🔥 WildFire",
     homepage: str = "",
     provenance_out_path: str | Path | None = None,
 ) -> dict:

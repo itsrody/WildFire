@@ -20,9 +20,9 @@ def emit_list(
     rules: list[Rule],
     *,
     sources: list[SourceConfig],
-    title: str = "Wildfire Optimized Filter List",
+    title: str = "🔥 WildFire",
     homepage: str = "",
-    description: str = "Merged, deduplicated, and indexed filter list for uBlock Origin.",
+    description: str = "uBO Natively rewritten list.",
     version: str | None = None,
 ) -> str:
     ver = version or datetime.now(timezone.utc).strftime("%Y.%m.%d.%H%M")

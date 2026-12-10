@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--refresh", action="store_true", help="Ignore cache and refetch")
     b.add_argument("--concurrency", type=int, default=6, help="Max concurrent fetches")
     b.add_argument("--timeout", type=float, default=30.0, help="Per-request timeout (seconds)")
-    b.add_argument("--title", default="Wildfire Optimized Filter List", help="List title")
+    b.add_argument("--title", default="🔥 WildFire", help="List title")
     b.add_argument("--homepage", default="", help="Homepage URL for list header")
     b.add_argument("--json", action="store_true", help="Print result as JSON")
     b.add_argument("--provenance-out", default=None, help="Optional JSONL path with per-kept-rule provenance (type,text,key,origin_sources,category)")
