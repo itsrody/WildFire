@@ -72,7 +72,14 @@ async def build(
     # process in structural segments: directives split segments and must remain in place.
     ordered_rules = []
     index: dict = {}
-    dedupe_stats = {"input_rules": len(all_rules), "deduped_duplicates": 0, "unique_rules": 0, "directives_kept": 0}
+    dedupe_stats = {
+        "input_rules": len(all_rules),
+        "deduped_duplicates": 0,
+        "unique_rules": 0,
+        "directives_kept": 0,
+        "duplicates_by_type": {},
+        "collapsed_examples": [],
+    }
     segment: list = []
 
     seen_keys: dict = {}
@@ -105,6 +112,11 @@ async def build(
             index[k]["domains"] = index[k].get("domains", 0) + v.get("domains", 0)
         for k in ("deduped_duplicates", "unique_rules", "directives_kept"):
             dedupe_stats[k] += stats.get(k, 0)
+        for tname, n in (stats.get("duplicates_by_type") or {}).items():
+            dedupe_stats["duplicates_by_type"][tname] = dedupe_stats["duplicates_by_type"].get(tname, 0) + n
+        if len(dedupe_stats["collapsed_examples"]) < 50:
+            remaining = 50 - len(dedupe_stats["collapsed_examples"])
+            dedupe_stats["collapsed_examples"].extend((stats.get("collapsed_examples") or [])[:remaining])
         segment = []
 
     for rule in all_rules:
@@ -128,7 +140,8 @@ async def build(
     flush_segment(sort_segment=(if_depth == 0), allow_global_dedupe=(if_depth == 0))
 
     # analyze post-dedupe/ordering (excluding directives/comments/meta already dropped)
-    analysis = analyze([r for r in ordered_rules if r.type != RuleType.DIRECTIVE],
+    non_directive = [r for r in ordered_rules if r.type != RuleType.DIRECTIVE]
+    analysis = analyze(non_directive,
                        source_ids=[s.id for s in sources if s.enabled])
 
     # emit
@@ -147,12 +160,16 @@ async def build(
         analysis=analysis,
         index=index,
         output_path=str(out_path),
+        verification=None,
+        provenance={
+            "note": "Per-rule provenance is retained in-memory during build (origin_sources). Report includes aggregate counts and dedupe samples; full per-rule map can be added as a future artifact.",
+            "kept_rule_count": len(non_directive),
+            "directives_preserved": dedupe_stats.get("directives_kept", 0),
+        },
     )
 
     write_text(out_path, list_text)
     write_text(report_path, report_text)
-
-    non_directive = [r for r in ordered_rules if r.type != RuleType.DIRECTIVE]
     return {
         "out": str(out_path),
         "report": str(report_path),

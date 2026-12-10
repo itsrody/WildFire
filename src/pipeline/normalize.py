@@ -5,18 +5,65 @@ import re
 from ..models import Rule, RuleType
 
 _WS_RE = re.compile(r"[ \t]+")
+# conservative host matcher: hostname labels + optional port, no wildcards/path chars except leading/trailing anchors handled outside
+_HOST_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(?::[0-9]+)?$")
+
+
+def _lowercase_host(host: str) -> str:
+    # Hostnames are case-insensitive; lowercasing is safe and improves dedupe.
+    # Only apply to obvious hostname[:port] tokens.
+    if not host or not _HOST_RE.match(host):
+        return host
+    return host.lower()
 
 
 def _normalize_options(option_str: str) -> str:
     # Preserve semantics: only trim whitespace around commas and sort options for stability.
-    # Do NOT reorder options that are order-sensitive in exotic cases except we keep
-    # domain= / denyallow= / rewrite= payloads intact; simple split is safe for most.
+    # For known host-list options, lowercase hostnames/domains only (not paths).
     parts = [p.strip() for p in option_str.split(",") if p.strip()]
     if not parts:
         return ""
+
+    normalized: list[str] = []
+    for p in parts:
+        if "=" in p:
+            name, value = p.split("=", 1)
+            lname = name.strip().lower()
+            if lname in {"domain", "from", "to", "denyallow"} and value:
+                # domain-like lists: keep separators/negation/markers, lowercase host labels only
+                items = []
+                for item in value.split("|"):
+                    s = item.strip()
+                    if not s:
+                        continue
+                    prefix = ""
+                    while s and s[0] in "~":
+                        prefix += s[0]
+                        s = s[1:]
+                    # entity suffix like example.* should keep wildcard marker but lowercase label
+                    if s.endswith(".*"):
+                        core = s[:-2]
+                        items.append(prefix + _lowercase_host(core) + ".*")
+                    else:
+                        items.append(prefix + _lowercase_host(s))
+                if items:
+                    normalized.append(f"{lname}={ '|'.join(items) }")
+                    continue
+            # default: lowercase option name (case-insensitive), preserve value case (can be regex/path/opaque)
+            lname = name.strip().lower()
+            if lname == "method" and value:
+                # HTTP methods are case-insensitive tokens
+                methods = [m.strip().upper() for m in value.split("|") if m.strip()]
+                normalized.append(f"{lname}={'|'.join(methods)}")
+            else:
+                normalized.append(f"{lname}={value.strip()}")
+        else:
+            # boolean/simple option token; case-insensitive
+            normalized.append(p.lower() if re.fullmatch(r"[~a-zA-Z0-9_-]+", p) else p)
+
     # stable sort by lowercase for deterministic output; option semantics are generally order-independent
-    parts.sort(key=lambda s: s.lower())
-    return ",".join(parts)
+    normalized.sort(key=lambda s: s.lower())
+    return ",".join(normalized)
 
 
 def _normalize_network(text: str) -> str:
@@ -25,21 +72,31 @@ def _normalize_network(text: str) -> str:
     if text.startswith("/") and text.endswith("/"):
         return text
 
-    # find option separator: first '$' that is not obviously part of regex body is tricky.
-    # Heuristic: use last '$' when the rule contains option-like tokens, else first.
-    # Also ignore '$' inside cosmetic rules (already classified out).
-    if "$" not in text:
-        return text
+    has_options = False
+    options = ""
+    pattern = text
+    if "$" in text:
+        left, sep, right = text.rpartition("$")
+        # if right looks like options (contains =,comma, or known tokens) treat as options
+        if right and re.fullmatch(r"[~a-zA-Z0-9_.,|=*~!:-]+", right):
+            options = _normalize_options(right)
+            pattern = left.strip()
+            has_options = True
+        else:
+            pattern = text
 
-    # Common case: single $
-    left, sep, right = text.rpartition("$")
-    # if right looks like options (contains =,comma, or known tokens) treat as options
-    if right and re.fullmatch(r"[~a-zA-Z0-9_.,|=*~!:-]+", right):
-        opts = _normalize_options(right)
-        left = left.strip()
-        return f"{left}${opts}" if opts else left
-    # fallback: no normalization
-    return text
+    # Safe canonicalization: lowercase hostname in host-anchored patterns only.
+    # Examples: ||EXAMPLE.COM^, ||Example.com/path, @@||Example.com^$script
+    m = re.match(r"^(@@)?(\|\|)([^/\^$]+)(.*)$", pattern)
+    if m:
+        prefix = (m.group(1) or "") + m.group(2)
+        host = _lowercase_host(m.group(3))
+        rest = m.group(4)
+        pattern = prefix + host + rest
+
+    if has_options:
+        return f"{pattern}${options}" if options else pattern
+    return pattern
 
 
 def _normalize_cosmetic(text: str) -> str:

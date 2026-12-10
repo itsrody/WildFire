@@ -107,3 +107,21 @@ def test_path_network_patterns_classified():
     assert by_text["/wp-content/plugins/foo/*"] == RuleType.NETWORK_BLOCK
     assert by_text["@@/allowed/path.js$script"] == RuleType.NETWORK_ALLOW
     assert by_text["&ii=fingerprintjs-pro-react"] == RuleType.NETWORK_BLOCK
+
+from wildfire.pipeline.analyze import analyze
+
+
+def test_analyze_reports_near_collisions_and_redundant_exceptions():
+    rules = []
+    for text, sid in [
+        ("||ex.com^$script", "a"),
+        ("||ex.com^$image", "a"),
+        ("@@||other.com^$script", "b"),
+    ]:
+        res = make_result(text, sid=sid)
+        for r in parse_source(res):
+            rules.append(normalize_rule(classify_rule(r)))
+    unique, _ = dedupe_rules(rules)
+    report = analyze(unique)
+    assert report["near_collision_count"] >= 1
+    assert report["redundant_exception_candidate_count"] >= 1

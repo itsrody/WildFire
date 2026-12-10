@@ -44,6 +44,14 @@ def test_abp_fixture_golden_invariants():
     assert "@@||example.com/allowed.js$domain=example.com,script" in texts
 
 
+
+def test_safe_hostname_lowercasing():
+    text = "||ExAmPle.COM^$Script,Domain=Foo.COM|~Bar.Example.COM\n@@||ALLOWED.EXAMPLE.COM/path$Domain=Sub.Example.COM\n"
+    rules = [normalize_rule(classify_rule(r)) for r in parse_source(mk(text))]
+    texts = [r.text for r in rules if r.text]
+    assert "||example.com^$domain=foo.com|~bar.example.com,script" in texts
+    assert "@@||allowed.example.com/path$domain=sub.example.com" in texts
+
 def test_hosts_fixture_conversion():
     rules = [normalize_rule(classify_rule(r)) for r in parse_source(mk(load("hosts_sample.txt"), kind="hosts"))]
     texts = [r.text for r in rules if r.type == RuleType.NETWORK_BLOCK]
