@@ -10,7 +10,7 @@ from .pipeline.analyze import analyze
 from .pipeline.classify import classify_rule
 from .pipeline.dedupe import dedupe_rules
 from .pipeline.emit import emit_list, emit_report, write_text
-from .pipeline.fetch import fetch_sources
+from .pipeline.fetch import fetch_sources, cache_body_path
 from .pipeline.index import index_rules
 from .pipeline.normalize import normalize_rule
 from .pipeline.parse import parse_source
@@ -162,6 +162,7 @@ async def build(
         "directives_preserved": dedupe_stats.get("directives_kept", 0),
         "duplicates_removed": dedupe_stats["deduped_duplicates"],
         "index": index,
+        "baseline_cache_files": [str(cache_body_path(cache_dir, s.url)) for s in sources if s.enabled],
     }
 
 

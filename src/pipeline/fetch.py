@@ -30,6 +30,10 @@ def _body_path(cache_dir: Path, key: str) -> Path:
     return cache_dir / f"{key}.body.txt"
 
 
+def cache_body_path(cache_dir: str | Path, url: str) -> Path:
+    return _body_path(Path(cache_dir), _cache_key(url))
+
+
 def _read_cache(cache_dir: Path, url: str) -> tuple[str | None, dict]:
     key = _cache_key(url)
     meta_p = _meta_path(cache_dir, key)

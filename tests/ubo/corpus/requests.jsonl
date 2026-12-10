@@ -1,0 +1,5 @@
+{"url":"https://ads.example.com/tracker.js","type":"script","sourceUrl":"https://www.example.org/","comment":"synthetic ad script"}
+{"url":"https://example.com/allowed.js","type":"script","sourceUrl":"https://www.example.org/","comment":"synthetic allow case"}
+{"url":"https://telemetry.example.net/pixel.gif","type":"image","sourceUrl":"https://news.example.com/article","comment":"synthetic tracking pixel"}
+{"url":"https://www.example.com/content.js","type":"script","sourceUrl":"https://www.example.com/","comment":"first-party benign script"}
+{"url":"https://malware.test.invalid/payload.exe","type":"other","sourceUrl":"https://example.com/","comment":"synthetic malware-like request"}

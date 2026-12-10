@@ -8,3 +8,8 @@ dist/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+
+# uBO verification harness
+tests/ubo/node_modules/
+tests/ubo/vendor/
+dist/ubo-verify/
