@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-from dataclasses import asdict
 from pathlib import Path
 
 from .config import load_sources
@@ -15,6 +14,7 @@ from .pipeline.fetch import fetch_sources, cache_body_path
 from .pipeline.index import index_rules
 from .pipeline.normalize import normalize_rule
 from .pipeline.parse import parse_source
+from .pipeline.rewrite import rewrite_rule
 
 
 def _fetch_result_meta(r) -> dict:
@@ -54,13 +54,30 @@ async def build(
 
     all_rules = []
     parse_stats: dict = {"sources": {}, "total_parsed": 0}
+    rewrite_stats = {"rules_rewritten": 0, "rewrites_by_kind": {}, "examples": []}
     for fr in fetch_results:
         parsed = parse_source(fr)
-        # classify + normalize
+        # classify + rewrite (AdGuard->uBO safe) + reclassify + normalize
         processed = []
         type_counts: dict[str, int] = {}
         for rule in parsed:
             rule = classify_rule(rule)
+            rule = rewrite_rule(rule)
+            if rule.meta.get("rewrites"):
+                rewrite_stats["rules_rewritten"] += 1
+                for rw in rule.meta["rewrites"]:
+                    if rw.get("applied"):
+                        k = rw.get("rewrite", "unknown")
+                        rewrite_stats["rewrites_by_kind"][k] = rewrite_stats["rewrites_by_kind"].get(k, 0) + 1
+                if len(rewrite_stats["examples"]) < 50:
+                    rewrite_stats["examples"].append({
+                        "source": rule.source_id,
+                        "from": rule.meta.get("original_before_rewrite", ""),
+                        "to": rule.text,
+                        "rewrites": rule.meta.get("rewrites", []),
+                    })
+                # reclassify after syntax rewrite
+                rule = classify_rule(rule)
             rule = normalize_rule(rule)
             processed.append(rule)
             type_counts[rule.type.value] = type_counts.get(rule.type.value, 0) + 1
@@ -168,6 +185,7 @@ async def build(
             "kept_rule_count": len(non_directive),
             "directives_preserved": dedupe_stats.get("directives_kept", 0),
         },
+        rewrite=rewrite_stats,
     )
 
     provenance_out = None
@@ -202,6 +220,7 @@ async def build(
         "unique_rules": len(non_directive),
         "directives_preserved": dedupe_stats.get("directives_kept", 0),
         "duplicates_removed": dedupe_stats["deduped_duplicates"],
+        "rewrites_applied": rewrite_stats.get("rules_rewritten", 0),
         "index": index,
         "baseline_cache_files": [str(cache_body_path(cache_dir, s.url)) for s in sources if s.enabled],
     }

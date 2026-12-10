@@ -55,3 +55,11 @@ sources:
     category: malware
     trust: medium
     homepage: https://gitlab.com/malware-filter/urlhaus-filter
+
+  - id: adguard-base-ubo
+    name: AdGuard Base filter + EasyList (Optimized for uBO)
+    url: https://filters.adtidy.org/extension/ublock/filters/2_optimized.txt
+    kind: abp
+    category: multipurpose
+    trust: high
+    homepage: https://github.com/AdguardTeam/AdguardFilters

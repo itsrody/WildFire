@@ -14,32 +14,33 @@ _COSMETIC_MARKERS = [
 
 # network exception markers
 _EXCEPTION_PREFIX = "@@"
-_SCRIPTLET_RE = re.compile(r"##\+js\(|#@#\+js\(|#\$\?#|#@#\+js\(")
+# scriptlet marker detection (uBO and AdGuard source forms)
+_SCRIPTLET_MARKERS = ("##+js(", "#@#+js(", "#%#//scriptlet(", "#@%#//scriptlet(")
+
+# AdGuard HTML filtering markers (not native uBO network/cosmetic syntax)
+_AG_HTML_MARKERS = ("$$", "$@$")
+
+# Cosmetic markers: check longer/more specific first.
+_COSMETIC_MARKERS = [
+    "#@$?#", "#$?#", "#@%#", "#%#", "#@?#", "#@#$#", "#@##", "#@#",
+    "##+js(", "#@#+js(", "#$#", "#?#", "##",
+]
 
 
 def _has_cosmetic_marker(text: str) -> str | None:
-    # find earliest cosmetic marker occurrence; ignore URL fragments by heuristic:
-    # ABP cosmetic markers appear as '#@#', '##', '#?#', '#$#' (and combos) where the
-    # char before '#' is not ':' (to avoid http://...#frag) - but uBO rules are lines not URLs.
-    # We still guard: a lone '#' is not cosmetic unless followed by marker chars.
-    markers = ["#@?##", "#@?#", "#@##", "#@#$?#", "#@#$#", "#$?#", "#$#",
-               "#@#?##", "#@#?#", "#?#", "##+js(", "#@#+js(", "##", "#@#"]
-    # simpler: scan for known tokens
-    for m in ["#@$?#", "#$?#", "#@?#", "#@#$#", "#@##", "#@#",
-              "##+js(", "#@#+js(", "#$#", "#?#", "##"]:
+    # Find earliest cosmetic marker occurrence; ignore URL fragments by heuristic:
+    # cosmetic markers usually follow a domain list, not ':' from URL scheme.
+    best: tuple[int, str] | None = None
+    for m in _COSMETIC_MARKERS:
         idx = text.find(m)
         if idx == -1:
             continue
-        # guard against protocol fragments like "http://foo.com#anchor" -> unlikely in filter lists
-        # but cosmetic rules usually look like domain##selector; allow if idx>0
-        if idx == 0:
-            # ##selector (domain-less cosmetic) is valid
-            return m
-        # if preceded by ':' it may be a URL fragment; require marker pattern
-        if text[idx - 1] == ":":
+        if idx > 0 and text[idx - 1] == ":":
+            # likely URL fragment (http://example.com#anchor)
             continue
-        return m
-    return None
+        if best is None or idx < best[0] or (idx == best[0] and len(m) > len(best[1])):
+            best = (idx, m)
+    return best[1] if best else None
 
 
 def classify_rule(rule: Rule) -> Rule:
@@ -54,11 +55,19 @@ def classify_rule(rule: Rule) -> Rule:
 
     marker = _has_cosmetic_marker(text)
     if marker is not None:
-        # scriptlet detection
+        # scriptlet/style/HTML-like injection detection
         after = text.split(marker, 1)[1] if marker in text else ""
-        if "+js(" in marker or "+js(" in text[text.find(marker):text.find(marker) + len(marker) + 4]:
-            rule.type = RuleType.COSMETIC_SCRIPTLET
-        elif after.lstrip().startswith("+js("):
+        if marker in ("#%#", "#@%#"):
+            if after.lstrip().startswith("//scriptlet("):
+                rule.type = RuleType.COSMETIC_SCRIPTLET
+                rule.meta["adguard_scriptlet"] = True
+            else:
+                # AdGuard JS injection rule (non-scriptlet). Not uBO native syntax.
+                rule.type = RuleType.UNKNOWN
+                rule.meta["adguard_js_injection"] = True
+            rule.meta["cosmetic_marker"] = marker
+            return rule
+        if "+js(" in marker or after.lstrip().startswith("+js("):
             rule.type = RuleType.COSMETIC_SCRIPTLET
         elif "#$#" in marker or "#$?#" in marker:
             # style/scriptlet-ish injection; treat as scriptlet/style cosmetic bucket
@@ -66,6 +75,12 @@ def classify_rule(rule: Rule) -> Rule:
         else:
             rule.type = RuleType.COSMETIC_ELEMENT
         rule.meta["cosmetic_marker"] = marker
+        return rule
+
+    # AdGuard HTML filtering ($$ / $@$) is not native uBO syntax; classify as unknown for reporting/rewrite decisions.
+    if any(m in text for m in _AG_HTML_MARKERS):
+        rule.type = RuleType.UNKNOWN
+        rule.meta["adguard_html_filtering"] = True
         return rule
 
     if text.startswith(_EXCEPTION_PREFIX):

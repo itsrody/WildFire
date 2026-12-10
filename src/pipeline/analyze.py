@@ -4,6 +4,7 @@ import re
 from collections import Counter, defaultdict
 
 from ..models import Rule, RuleType
+from .rewrite import detect_adguard_leftovers
 
 
 def _network_key(rule: Rule) -> str:
@@ -49,6 +50,10 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
         "replace_rules": 0,
         "generic_cosmetic_rules": 0,
         "scriptlet_rules": 0,
+        "adguard_scriptlet_unrewritten": 0,
+        "adguard_js_injection_rules": 0,
+        "adguard_html_filtering_rules": 0,
+        "adguard_specific_option_rules": 0,
     }
     lint_examples: dict[str, list[str]] = {k: [] for k in lint.keys()}
 
@@ -68,6 +73,17 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
 
         # Performance/quality lint signals (report-only; no auto-removal)
         text = r.text
+        ag = detect_adguard_leftovers(text)
+        for k, lint_key in [
+            ("adguard_scriptlet_unrewritten", "adguard_scriptlet_unrewritten"),
+            ("adguard_js_injection", "adguard_js_injection_rules"),
+            ("adguard_html_filtering", "adguard_html_filtering_rules"),
+            ("adguard_specific_option", "adguard_specific_option_rules"),
+        ]:
+            if ag.get(k):
+                lint[lint_key] += 1
+                if len(lint_examples[lint_key]) < 20:
+                    lint_examples[lint_key].append(text)
         if r.type in {RuleType.NETWORK_BLOCK, RuleType.NETWORK_ALLOW}:
             is_regex = text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text)))
             if is_regex:

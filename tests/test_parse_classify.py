@@ -15,6 +15,7 @@ from wildfire.pipeline.classify import classify_rule
 from wildfire.pipeline.normalize import normalize_rule
 from wildfire.pipeline.dedupe import dedupe_rules
 from wildfire.pipeline.index import index_rules
+from wildfire.pipeline.rewrite import rewrite_rule
 
 
 def make_result(text: str, kind: str = "abp", sid: str = "t") -> FetchResult:
@@ -107,6 +108,46 @@ def test_path_network_patterns_classified():
     assert by_text["/wp-content/plugins/foo/*"] == RuleType.NETWORK_BLOCK
     assert by_text["@@/allowed/path.js$script"] == RuleType.NETWORK_ALLOW
     assert by_text["&ii=fingerprintjs-pro-react"] == RuleType.NETWORK_BLOCK
+
+def test_adguard_scriptlet_rewrite_to_ubo():
+    text = "example.com#%#//scriptlet('abort-on-property-read', 'ads')\nexample.com#@%#//scriptlet('abort-on-property-read', 'ads')\n"
+    rules = []
+    for r in parse_source(make_result(text)):
+        r = classify_rule(r)
+        r = rewrite_rule(r)
+        r = classify_rule(r)
+        r = normalize_rule(r)
+        rules.append(r)
+    by_text = {r.text: r for r in rules if r.text}
+    assert "example.com##+js(abort-on-property-read, ads)" in by_text
+    assert "example.com#@#+js(abort-on-property-read, ads)" in by_text
+    assert by_text["example.com##+js(abort-on-property-read, ads)"].type == RuleType.COSMETIC_SCRIPTLET
+    assert by_text["example.com#@#+js(abort-on-property-read, ads)"].type == RuleType.COSMETIC_SCRIPTLET
+
+
+def test_adguard_network_option_alias_rewrite():
+    text = "||example.com^$xmlhttprequest,third-party\n@@||example.com^$doc\n"
+    rules = []
+    for r in parse_source(make_result(text)):
+        r = classify_rule(r)
+        r = rewrite_rule(r)
+        r = classify_rule(r)
+        r = normalize_rule(r)
+        rules.append(r)
+    texts = [r.text for r in rules if r.text]
+    assert "||example.com^$3p,xhr" in texts
+    assert "@@||example.com^$document" in texts
+
+
+def test_adguard_non_scriptlet_js_injection_marked_unknown():
+    text = "example.com#%#window.foo = 1;\n"
+    r = parse_source(make_result(text))[0]
+    r = classify_rule(r)
+    r = rewrite_rule(r)
+    r = normalize_rule(r)
+    assert r.type == RuleType.UNKNOWN
+    assert r.meta.get("adguard_js_injection") is True
+
 
 from wildfire.pipeline.analyze import analyze
 

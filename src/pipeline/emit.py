@@ -79,6 +79,7 @@ def emit_report(
     output_path: str,
     verification: dict | None = None,
     provenance: dict | None = None,
+    rewrite: dict | None = None,
 ) -> str:
     report = {
         "generated_at": _now(),
@@ -107,6 +108,8 @@ def emit_report(
         report["verification"] = verification
     if provenance is not None:
         report["provenance"] = provenance
+    if rewrite is not None:
+        report["rewrite"] = rewrite
     return json.dumps(report, ensure_ascii=False, indent=2) + "\n"
 
 
