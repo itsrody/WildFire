@@ -22,8 +22,12 @@ Early MVP scaffold:
 # with uv
 uv venv
 uv pip install -e '.[dev]'
+```
 
-# run a build
+Canonical built outputs are committed in `dist/` (`filter.txt`, `report.json`) and are updated via GitHub Actions (`Build filter list`), not local builds.
+
+```bash
+# debug only (do not commit local dist debug outputs)
 uv run wildfire build --config sources.yaml --out dist/filter.txt --report dist/report.json
 ```
 

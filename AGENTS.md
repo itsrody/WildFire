@@ -29,8 +29,8 @@ Primary goals:
   - `src/pipeline/index.py` / `emit.py` — deterministic ordering/sectioned output + report JSON.
 - `tests/` — Python tests (`test_parse_classify.py`, `test_golden_fixtures.py`, `test_cli_smoke.py`, fixtures).
 - `tests/ubo/` — real uBO-engine verification harness (Node, pinned `@gorhill/ubo-core`).
-- `.github/workflows/build.yml` — GitHub Actions build + real uBO parse/diff verification; produces the canonical `dist/` artifacts.
-- `dist/` — generated artifacts (ignored): `filter.txt`, `report.json`, optional provenance/verify outputs. **Do not build `dist/` locally; use GitHub Actions artifacts.**
+- `.github/workflows/build.yml` — GitHub Actions build + real uBO parse/diff verification; produces canonical artifacts and the committed `dist/` outputs.
+- `dist/` — canonical build outputs committed in the repo (`filter.txt`, `report.json`). **Do not build/update `dist/` locally; update via GitHub Actions.** Local debug/provenance/verify outputs under `dist/` are ignored.
 
 ## Core invariants (do not break)
 
@@ -43,15 +43,15 @@ Primary goals:
 
 ## Common commands
 
-### Build / artifacts (GitHub Actions, not local)
+### Build / artifacts (GitHub Actions source of truth)
 
-Do **not** build or regenerate `dist/` locally. Builds are produced by GitHub Actions (`.github/workflows/build.yml`).
+`dist/` is committed and should be updated by GitHub Actions (`.github/workflows/build.yml`), not local builds.
 
 - Trigger a run (preferred): `gh workflow run "Build filter list"` (or use the GitHub UI / push a relevant change).
 - Watch the run: `gh run list --workflow build.yml --limit 5` then `gh run watch <run-id>`.
-- Download artifacts: `gh run download <run-id> -n wildfire-dist -D /tmp/wildfire-dist` (contains `dist/filter.txt`, `dist/report.json`, `dist/ubo-verify/`).
+- Download artifacts to inspect: `gh run download <run-id> -n wildfire-dist -D /tmp/wildfire-dist` (contains `filter.txt`, `report.json`, `ubo-verify/`).
 
-Local build command is only for debugging when explicitly needed (do not commit `dist/` outputs):
+Local build command is only for debugging when explicitly needed (do not commit local debug `dist/` changes unless intentionally updating canonical outputs from a trusted CI run):
 
 ```bash
 # debug only (do not commit dist/)
@@ -75,8 +75,8 @@ Real uBO verification runs in GitHub Actions as part of `Build filter list` (pin
 - Check result: `gh run view <run-id>` (or Actions UI). The workflow fails on verification/test failures.
 - Analyze the report from artifacts:
   - `gh run download <run-id> -n wildfire-dist -D /tmp/wildfire-dist`
-  - Inspect `/tmp/wildfire-dist/dist/report.json` (counts, `analysis.*`, `rewrite.*`, `tokenization.*`, `verification.*`) and `/tmp/wildfire-dist/dist/ubo-verify/` for verification outputs.
-- The downloaded `dist/` is local analysis only; do not commit it.
+  - Inspect `/tmp/wildfire-dist/report.json` (counts, `analysis.*`, `rewrite.*`, `tokenization.*`, `verification.*`) and `/tmp/wildfire-dist/ubo-verify/` for verification outputs.
+- When updating repo `dist/`, copy only canonical files from a successful CI artifact (`filter.txt`, `report.json`).
 
 Notes:
 - Verification uses pinned `@gorhill/ubo-core` (real uBO static network filtering engine, SNFE).
@@ -104,13 +104,13 @@ Notes:
 
 - Verification currently covers **network filter parse/load + network decision diffs** (SNFE). It does **not** fully verify cosmetic/scriptlet DOM behavior; that needs DOM fixtures or a real Firefox+uBO smoke test.
 - Differential corpus should be expanded for redirects/modifiers/edge cases before stronger optimizations.
-- `dist/` and `.cache/` are generated/local artifacts; do not commit them. Use GitHub Actions artifacts for built outputs/reports.
+- `dist/filter.txt` and `dist/report.json` are canonical committed outputs updated from GitHub Actions. Other `dist/` contents (e.g. `ubo-verify/`, provenance) and `.cache/` are local/generated and ignored.
 
 ## Practical definition of “done” for risky changes
 
 For parser/normalizer/dedupe/index/emit changes:
 - Python tests pass locally (and in CI).
 - GitHub Actions `Build filter list` run succeeds (build + uBO parse/load + diff verify).
-- Download `wildfire-dist` artifact and analyze `dist/report.json` (`verification.ok`/diff, counts, rewrite/tokenization/analysis signals) for regressions.
+- Download `wildfire-dist` artifact and analyze `report.json` (`verification.ok`/diff, counts, rewrite/tokenization/analysis signals) for regressions.
 - Report/CLI output still makes the result auditable.
-- No local `dist/` artifacts committed.
+- No ad-hoc local `dist/` debug artifacts committed (only canonical `filter.txt`/`report.json` when intentionally updated from CI).

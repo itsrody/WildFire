@@ -2,7 +2,6 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
-dist/
 .cache/
 .pytest_cache/
 .mypy_cache/
@@ -12,4 +11,8 @@ dist/
 # uBO verification harness
 tests/ubo/node_modules/
 tests/ubo/vendor/
-dist/ubo-verify/
+
+# Generated dist: keep canonical outputs only
+dist/*
+!dist/filter.txt
+!dist/report.json
