@@ -27,7 +27,12 @@ def emit_list(
 ) -> str:
     ver = version or datetime.now(timezone.utc).strftime("%Y.%m.%d.%H%M")
     enabled_sources = [s for s in sources if s.enabled]
-    total = len([r for r in rules if r.type != RuleType.DIRECTIVE])
+    non_directives = [r for r in rules if r.type != RuleType.DIRECTIVE]
+    total = len(non_directives)
+    section_counts: dict[RuleType, int] = {}
+    for r in non_directives:
+        s = _section_for(r)
+        section_counts[s] = section_counts.get(s, 0) + 1
 
     header = [
         "! Title: " + title,
@@ -58,7 +63,7 @@ def emit_list(
         if section != current:
             current = section
             sec_title = SECTION_TITLES.get(section, section.value)
-            count = sum(1 for r in rules if r.type != RuleType.DIRECTIVE and _section_for(r) == section)
+            count = section_counts.get(section, 0)
             lines.append("")
             lines.append(f"! ===== {sec_title} ({count}) =====")
         lines.append(rule.text)

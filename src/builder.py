@@ -167,22 +167,58 @@ async def build(
 
     # tokenization summary for onBeforeRequest-style dispatch readiness
     net_rules = [r for r in non_directive if r.type in {RuleType.NETWORK_BLOCK, RuleType.NETWORK_ALLOW}]
-    tokenized = [r for r in net_rules if r.meta.get("tokenizable")]
-    untokenized = [r for r in net_rules if not r.meta.get("tokenizable")]
+    tokenized_count = 0
+    untokenized_examples: list[str] = []
     token_bucket_sizes: dict[str, int] = {}
-    for r in tokenized:
-        pt = r.meta.get("primary_token")
-        if not pt:
-            continue
-        token_bucket_sizes[pt] = token_bucket_sizes.get(pt, 0) + 1
+    badfilter_count = 0
+    important_count = 0
+    redirectish_count = 0
+    removeparam_count = 0
+    regex_count = 0
+    for r in net_rules:
+        if r.meta.get("tokenizable"):
+            tokenized_count += 1
+            pt = r.meta.get("primary_token")
+            if pt:
+                token_bucket_sizes[pt] = token_bucket_sizes.get(pt, 0) + 1
+        elif len(untokenized_examples) < 20:
+            untokenized_examples.append(r.text)
+        t = r.text.lower()
+        if "$" in t:
+            opts = t.split("$", 1)[1]
+            if "badfilter" in opts:
+                badfilter_count += 1
+            if "important" in opts:
+                important_count += 1
+            if "redirect=" in opts or "redirect-rule=" in opts:
+                redirectish_count += 1
+            if "removeparam" in opts:
+                removeparam_count += 1
+        if r.meta.get("regex"):
+            regex_count += 1
     top_buckets = sorted(token_bucket_sizes.items(), key=lambda kv: (-kv[1], kv[0]))[:20]
+    untokenized_count = len(net_rules) - tokenized_count
     tokenization = {
         "network_rules": len(net_rules),
-        "tokenizable_network_rules": len(tokenized),
-        "untokenizable_network_rules": len(untokenized),
-        "tokenizable_pct": round((len(tokenized) / len(net_rules) * 100), 2) if net_rules else 100.0,
-        "untokenizable_examples": [r.text for r in untokenized[:20]],
+        "tokenizable_network_rules": tokenized_count,
+        "untokenizable_network_rules": untokenized_count,
+        "tokenizable_pct": round((tokenized_count / len(net_rules) * 100), 2) if net_rules else 100.0,
+        "untokenizable_examples": untokenized_examples,
         "top_primary_token_buckets": [{"token": k, "count": v} for k, v in top_buckets],
+        "bucket_histogram": {
+            "1": sum(1 for v in token_bucket_sizes.values() if v == 1),
+            "2_10": sum(1 for v in token_bucket_sizes.values() if 2 <= v <= 10),
+            "11_100": sum(1 for v in token_bucket_sizes.values() if 11 <= v <= 100),
+            "101_1000": sum(1 for v in token_bucket_sizes.values() if 101 <= v <= 1000),
+            "1001_plus": sum(1 for v in token_bucket_sizes.values() if v >= 1001),
+        },
+        "modifier_hotspots": {
+            "badfilter": badfilter_count,
+            "important": important_count,
+            "redirect_or_redirect_rule": redirectish_count,
+            "removeparam": removeparam_count,
+            "regex": regex_count,
+        },
     }
 
     # emit

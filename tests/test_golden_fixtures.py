@@ -44,6 +44,28 @@ def test_abp_fixture_golden_invariants():
     assert "@@||example.com/allowed.js$domain=example.com,script" in texts
 
 
+def test_network_index_uses_token_locality():
+    from wildfire.pipeline.index import index_rules
+    from wildfire.pipeline.tokenize import tokenize_rule
+    rules = []
+    for text in [
+        '||zzz.example.com/ads.js^$script',
+        '||ads.other.net/tracker.js^$image',
+        '||mmm.example.com/ads.js^$script',
+    ]:
+        r = parse_source(mk(text))[0]
+        r = normalize_rule(classify_rule(r))
+        r = tokenize_rule(r)
+        rules.append(r)
+    ordered, idx = index_rules(rules)
+    assert [r.text for r in ordered] == [
+        '||mmm.example.com/ads.js^$script',
+        '||zzz.example.com/ads.js^$script',
+        '||ads.other.net/tracker.js^$image',
+    ]
+    assert idx['network_block']['token_buckets'] == 2
+
+
 
 def test_safe_hostname_lowercasing():
     text = "||ExAmPle.COM^$Script,Domain=Foo.COM|~Bar.Example.COM\n@@||ALLOWED.EXAMPLE.COM/path$Domain=Sub.Example.COM\n"
