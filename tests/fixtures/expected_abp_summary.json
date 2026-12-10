@@ -1,0 +1,12 @@
+{
+  "total": 9,
+  "types": {
+    "metadata": 2,
+    "directive": 3,
+    "network_block": 3,
+    "cosmetic_element": 1,
+    "cosmetic_scriptlet": 1,
+    "network_allow": 1
+  },
+  "directives": ["!#if env_firefox", "!#include included.txt", "!#endif"]
+}

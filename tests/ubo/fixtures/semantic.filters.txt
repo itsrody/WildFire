@@ -1,0 +1,10 @@
+! semantic harness fixture
+||ads.semantic.test^
+@@||ads.semantic.test/allowed.js$script
+||tracker.semantic.test^$image
+||important.semantic.test^$important
+@@||important.semantic.test^
+||badfilter.semantic.test^$script
+||badfilter.semantic.test^$script,badfilter
+||scoped.semantic.test^$script,domain=allowed.example
+||onlythird.semantic.test^$third-party

@@ -22,10 +22,17 @@ for (const line of raw.split('\n')) {
   const s = line.trim(); if (!s || s.startsWith('#')) continue;
   const rec = JSON.parse(s);
   const req = { url: rec.url, type: rec.type || rec.requestType || 'other', originURL: rec.sourceUrl || rec.originURL || rec.documentUrl || new URL(rec.url).origin + '/' };
-  const result = snfe.matchRequest(req);
+  const r = snfe.matchRequest(req);
+  const result = (r === 1 || r === 2) ? r : 0; // 0=noop,1=block,2=allow
   let log = undefined;
   try { if (typeof snfe.toLogData === 'function') { const d = snfe.toLogData(); if (d && typeof d === 'object') { log = {}; for (const k of ['raw','regex','redirect','important','filter','result']) if (k in d) log[k]=d[k]; } } } catch {}
-  results.push({ request: req, decision: { result, ...(log ? {log} : {}) } });
+  const expect = rec.expect;
+  let expectOk = null;
+  if (expect) {
+    const map = { block: 1, allow: 2, noop: 0 };
+    expectOk = map[expect] === result;
+  }
+  results.push({ request: req, decision: { result, ...(log ? {log} : {}) }, expect, expectOk, comment: rec.comment || null });
 }
 const payload = JSON.stringify({ ok: true, count: results.length, results });
 if (out) { await fs.mkdir(path.dirname(out), { recursive: true }); await fs.writeFile(path.resolve(out), payload + '\n'); }

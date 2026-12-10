@@ -59,7 +59,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
     # Optional verification against real uBO engine (P1).
     verify = None
     if args.verify:
-        verify = {"ok": True, "engine": args.ubo_module}
+        verify = {"ok": True, "engine": args.ubo_module, "corpus": str(args.verify_requests)}
         out_dir = Path("dist/ubo-verify")
         out_dir.mkdir(parents=True, exist_ok=True)
         parse_out = out_dir / "parse.json"
@@ -90,6 +90,15 @@ def _cmd_build(args: argparse.Namespace) -> int:
             if dproc.returncode != 0:
                 verify["ok"] = False
         result["verification"] = verify
+        # Persist verification summary into report for reproducibility.
+        try:
+            report_path = Path(args.report)
+            if report_path.exists():
+                report = json.loads(report_path.read_text(encoding="utf-8"))
+                report["verification"] = verify
+                report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        except Exception:
+            pass
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))

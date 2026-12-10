@@ -1,0 +1,10 @@
+{"url":"https://ads.semantic.test/a.js","type":"script","sourceUrl":"https://site.example/","expect":"block","comment":"basic block"}
+{"url":"https://ads.semantic.test/allowed.js","type":"script","sourceUrl":"https://site.example/","expect":"allow","comment":"exception overrides block"}
+{"url":"https://tracker.semantic.test/pixel.png","type":"image","sourceUrl":"https://site.example/","expect":"block","comment":"type-scoped image block"}
+{"url":"https://tracker.semantic.test/pixel.png","type":"script","sourceUrl":"https://site.example/","expect":"noop","comment":"wrong type should not match"}
+{"url":"https://important.semantic.test/x.js","type":"script","sourceUrl":"https://site.example/","expect":"block","comment":"important block wins over exception"}
+{"url":"https://badfilter.semantic.test/x.js","type":"script","sourceUrl":"https://site.example/","expect":"noop","comment":"badfilter disables block"}
+{"url":"https://scoped.semantic.test/x.js","type":"script","sourceUrl":"https://allowed.example/","expect":"block","comment":"domain-scoped block matches"}
+{"url":"https://scoped.semantic.test/x.js","type":"script","sourceUrl":"https://other.example/","expect":"noop","comment":"domain-scoped block does not match other domain"}
+{"url":"https://onlythird.semantic.test/x.js","type":"script","sourceUrl":"https://other.example/","expect":"block","comment":"third-party block matches third-party"}
+{"url":"https://onlythird.semantic.test/x.js","type":"script","sourceUrl":"https://onlythird.semantic.test/","expect":"noop","comment":"third-party block does not match first-party"}

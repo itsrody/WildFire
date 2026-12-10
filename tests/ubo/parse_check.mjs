@@ -45,9 +45,17 @@ async function main() {
   const useListsResult = await snfe.useLists([{ name: path.basename(listPath), raw }]);
 
   // Best-effort stats extraction across ubo-core versions.
+  let engineVersion = null;
+  try {
+    const pkgUrl = new URL('./package.json', import.meta.resolve(uboModule));
+    const pkg = JSON.parse(await fs.readFile(pkgUrl, 'utf8'));
+    engineVersion = pkg.version || null;
+  } catch { /* ignore */ }
+
   const stats = {
     ok: true,
     engine: uboModule,
+    engineVersion,
     list: path.resolve(listPath),
     lines: countLines(raw),
     useListsResult: useListsResult ?? null,

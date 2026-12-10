@@ -1,0 +1,12 @@
+[Adblock Plus 2.0]
+! Title: Sample ABP
+! Version: 1
+!#if env_firefox
+||ads.example.com^$script,third-party
+example.com##.ad-banner
+example.com##+js(set, foo, bar)
+!#include included.txt
+!#endif
+@@||example.com/allowed.js$script,domain=example.com
+/wp-content/plugins/tracker/*
+&x=tracking_pixel

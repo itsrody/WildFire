@@ -1,5 +1,60 @@
-{"url":"https://ads.example.com/tracker.js","type":"script","sourceUrl":"https://www.example.org/","comment":"synthetic ad script"}
-{"url":"https://example.com/allowed.js","type":"script","sourceUrl":"https://www.example.org/","comment":"synthetic allow case"}
-{"url":"https://telemetry.example.net/pixel.gif","type":"image","sourceUrl":"https://news.example.com/article","comment":"synthetic tracking pixel"}
-{"url":"https://www.example.com/content.js","type":"script","sourceUrl":"https://www.example.com/","comment":"first-party benign script"}
-{"url":"https://malware.test.invalid/payload.exe","type":"other","sourceUrl":"https://example.com/","comment":"synthetic malware-like request"}
+# Generated/curated network-decision corpus for Wildfire P1 verification.
+# Format: JSONL. Fields: url,type,sourceUrl,expect,comment
+# Notes: excludes badfilter-only samples; types chosen from rule options when present.
+{"url": "https://adsco.re/asset.js", "type": "xmlhttprequest", "sourceUrl": "https://example.com/", "comment": "simple block: ||adsco.re^$xhr,important,domain=poophq.com|veev.to|doods.to"}
+{"url": "https://adnxs.com/asset.js", "type": "xmlhttprequest", "sourceUrl": "https://example.com/", "comment": "simple block: ||adnxs.com^$xhr,domain=welt.de,important"}
+{"url": "https://socke7.com/asset.js", "type": "script", "sourceUrl": "https://example.com/", "comment": "simple block: ||socke7.com^"}
+{"url": "https://multiadblock.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||multiadblock.com^$all"}
+{"url": "https://9ty1.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||9ty1.com^$doc"}
+{"url": "https://jsdajp.click/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||jsdajp.click^$all"}
+{"url": "https://boe-whatsapp.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||boe-whatsapp.com^$doc"}
+{"url": "https://layer-whatsapp.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||layer-whatsapp.com^$doc"}
+{"url": "https://vcnweb-whatsapp.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||vcnweb-whatsapp.com^$doc"}
+{"url": "https://vn-ku88.net/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||vn-ku88.net^$all"}
+{"url": "https://future-marvellous.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||future-marvellous.com^$doc"}
+{"url": "https://h093.net/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||h093.net^$doc"}
+{"url": "https://natu.natural-natural-pure.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||natu.natural-natural-pure.com^$doc"}
+{"url": "https://hoshi-no-michibiki.jp/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||hoshi-no-michibiki.jp^$doc"}
+{"url": "https://rkn71nkr.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||rkn71nkr.com^$doc"}
+{"url": "https://brillante-etoile.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||brillante-etoile.com^$doc"}
+{"url": "https://revju.jp/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||revju.jp^$doc"}
+{"url": "https://nova-argo.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||nova-argo.com^$doc"}
+{"url": "https://uirolader.top/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||uirolader.top^$all"}
+{"url": "https://smsmmsernorepls.wixsite.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||smsmmsernorepls.wixsite.com^$all"}
+{"url": "https://cfd/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||cfd^$doc,ipaddress=43.166.238.4"}
+{"url": "https://crowdstrikefix.zip/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||crowdstrikefix.zip^$doc"}
+{"url": "https://bitchats.app/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||bitchats.app^$all"}
+{"url": "https://signalatera.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||signalatera.com^$all"}
+{"url": "https://huoronggh.com/", "type": "document", "sourceUrl": "https://example.com/", "comment": "simple block: ||huoronggh.com^$all"}
+{"url": "https://larioja.com/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||larioja.com^$ghide"}
+{"url": "https://ausfile.com/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||ausfile.com^$ghide"}
+{"url": "https://witchhut.com/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||witchhut.com^$script,1p"}
+{"url": "https://notebookcheck.net/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||notebookcheck.net^$script,1p"}
+{"url": "https://nosey.com/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||nosey.com^$ghide"}
+{"url": "https://roanoke.com/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||roanoke.com^$ghide"}
+{"url": "https://mabzicle.com/asset.js", "type": "script", "sourceUrl": "https://example.org/", "comment": "allow rule: @@||mabzicle.com^$ghide"}
+{"url": "https://www.youtube.com/playlist?list=", "type": "xmlhttprequest", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||www.youtube.com/playlist?list=$xhr,1p,replace=/\"adPlacements\"/\"no_ads\"/"}
+{"url": "https://github.com/cyberphodefeat/zapretdiscord/releases/download/1.9.9c/zapret-discord-youtube-1.9.9c.rar/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||github.com/cyberphodefeat/zapretdiscord/releases/download/1.9.9c/zapret-discord-youtube-1.9.9c.rar^$all"}
+{"url": "https://github.com/knitwheelwrightlaud/discordzapret/releases/download/zapret-discord-youtube-1.10.2/zapret-discord-youtube-1.10.2.rar/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||github.com/knitwheelwrightlaud/discordzapret/releases/download/zapret-discord-youtube-1.10.2/zapret-discord-youtube-1.10.2.rar^$all"}
+{"url": "https://github.com/retrolancerenew/fixdiscord/releases/download/1.10.3/zapret-discord-youtube-1.10.3.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||github.com/retrolancerenew/fixdiscord/releases/download/1.10.3/zapret-discord-youtube-1.10.3.zip^$all"}
+{"url": "https://github.com/woodhornbill/zapret-discord-youtube/releases/download/fixdiscord/zapret-discord-youtube-1.10.2.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||github.com/woodhornbill/zapret-discord-youtube/releases/download/fixdiscord/zapret-discord-youtube-1.10.2.zip^$all"}
+{"url": "https://raw.githubusercontent.com/amadasif-dev/railway_ticket_reservation_database_sql/refs/heads/main/public/fonts/fa-solid-700.ttf/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/amadasif-dev/railway_ticket_reservation_database_sql/refs/heads/main/public/fonts/fa-solid-700.ttf^$all"}
+{"url": "https://raw.githubusercontent.com/camilo100/piramide/refs/heads/master/bootstrap-3.3.5-dist/software-ingravidation.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/camilo100/piramide/refs/heads/master/bootstrap-3.3.5-dist/software-ingravidation.zip^$all"}
+{"url": "https://raw.githubusercontent.com/el4rjoun/python-noadmin/refs/heads/main/bin/no_admin_python_v3.5.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/el4rjoun/python-noadmin/refs/heads/main/bin/no_admin_python_v3.5.zip^$all"}
+{"url": "https://raw.githubusercontent.com/harshparadk25/codefusion/refs/heads/master/frontend/vite.config.js/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/harshparadk25/codefusion/refs/heads/master/frontend/vite.config.js^$all"}
+{"url": "https://raw.githubusercontent.com/joshualegado008/aethernoir/refs/heads/main/project/src/styles/noir-aether-v3.5.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/joshualegado008/aethernoir/refs/heads/main/project/src/styles/noir-aether-v3.5.zip^$all"}
+{"url": "https://raw.githubusercontent.com/masumraihan/js-practice/refs/heads/main/tailwind.config.js/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/masumraihan/js-practice/refs/heads/main/tailwind.config.js^$all"}
+{"url": "https://raw.githubusercontent.com/nafiz-al-turabi/training-courses/refs/heads/main/vite.config.js/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/nafiz-al-turabi/training-courses/refs/heads/main/vite.config.js^$all"}
+{"url": "https://raw.githubusercontent.com/radzhiv25/nextjs/refs/heads/main/chainextjs/basic/init/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/radzhiv25/nextjs/refs/heads/main/chainextjs/basic/init^$all"}
+{"url": "https://raw.githubusercontent.com/senseisgs/senseisgs.github.io/refs/heads/main/heliozoan/github-io-senseisgs-v1.0.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/senseisgs/senseisgs.github.io/refs/heads/main/heliozoan/github-io-senseisgs-v1.0.zip^$all"}
+{"url": "https://raw.githubusercontent.com/theydkfocus/copyright/refs/heads/main/.vscode/software-v2.4.zip/", "type": "script", "sourceUrl": "https://example.net/", "comment": "complex block sample: ||raw.githubusercontent.com/theydkfocus/copyright/refs/heads/main/.vscode/software-v2.4.zip^$all"}
+{"url": "https://example.com/", "type": "document", "sourceUrl": "https://example.com/", "expect": "noop", "comment": "benign control"}
+{"url": "https://cdn.example.com/app.js", "type": "script", "sourceUrl": "https://example.com/", "expect": "noop", "comment": "benign control"}
+{"url": "https://example.org/", "type": "document", "sourceUrl": "https://example.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://cdn.example.org/app.js", "type": "script", "sourceUrl": "https://example.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://wikipedia.org/", "type": "document", "sourceUrl": "https://wikipedia.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://cdn.wikipedia.org/app.js", "type": "script", "sourceUrl": "https://wikipedia.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://mozilla.org/", "type": "document", "sourceUrl": "https://mozilla.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://cdn.mozilla.org/app.js", "type": "script", "sourceUrl": "https://mozilla.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://iana.org/", "type": "document", "sourceUrl": "https://iana.org/", "expect": "noop", "comment": "benign control"}
+{"url": "https://cdn.iana.org/app.js", "type": "script", "sourceUrl": "https://iana.org/", "expect": "noop", "comment": "benign control"}

@@ -53,15 +53,28 @@ tests/ubo/run_verify.sh \
 
 ## Corpus
 
-- `tests/ubo/corpus/requests.jsonl` contains a tiny synthetic seed corpus.
-- Grow it from real regressions and representative traffic samples (versioned).
-- Keep requests minimal and non-sensitive.
+- `tests/ubo/corpus/requests.jsonl` is a versioned JSONL corpus.
+- Each entry: `{"url","type","sourceUrl", "comment"?, "expect"?}` where `expect` is `block|allow|noop`.
+- `eval_requests.mjs` records actual decision (`0=noop,1=block,2=allow`) and marks `expectOk` when `expect` is present.
+- `diff_check.mjs` fails on baseline-vs-candidate decision diffs and on `expect` failures (candidate).
+- Keep requests synthetic/minimal and non-sensitive; grow from real regressions.
 
-## CI recommendation
+## Semantic engine fixtures
 
-- CI gate (fast): Wildfire build + `parse_check.mjs` + small differential corpus.
-- Nightly/release: larger corpus + real Firefox smoke test (load list in uBO and verify known cases).
+`tests/ubo/fixtures/semantic.filters.txt` + `semantic.requests.jsonl` provide a small self-check corpus for engine semantics (block/allow/important/badfilter/domain/type/third-party) using the same differential harness.
+
+```bash
+node tests/ubo/diff_check.mjs --baseline tests/ubo/fixtures/semantic.filters.txt --candidate tests/ubo/fixtures/semantic.filters.txt --requests tests/ubo/fixtures/semantic.requests.jsonl --out dist/ubo-verify/semantic-diff.json
+```
+
+## CI
+
+Workflow (`.github/workflows/build.yml`) installs pinned `@gorhill/ubo-core` (`npm ci` in `tests/ubo`) and runs:
+
+```bash
+python -m wildfire build -c sources.yaml -o dist/filter.txt -r dist/report.json --cache-dir .cache/wildfire --verify --verify-diff --verify-requests tests/ubo/corpus/requests.jsonl
+```
 
 ## Current limitation
 
-This harness validates **network-filter engine parsing/decisions** via SNFE. Cosmetic/scriptlet DOM behavior still needs DOM fixtures or a real-browser smoke test (see skill). The API surface can vary across uBO versions; pin the uBO commit and adjust the adapter if needed.
+This harness validates **network-filter engine parsing/decisions** via SNFE (real uBO core engine). Cosmetic/scriptlet DOM behavior still needs DOM fixtures or a real-browser smoke test (Firefox + uBO).

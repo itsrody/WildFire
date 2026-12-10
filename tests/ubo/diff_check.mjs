@@ -57,8 +57,16 @@ async function main() {
     else diffs.push({ request: a?.request || b?.request, baseline: a?.decision, candidate: b?.decision });
   }
 
+  // Expectation check is evaluated against candidate decisions.
+  const expectFailures = [];
+  for (const row of (cand.results || [])) {
+    if (row.expect && row.expectOk === false) {
+      expectFailures.push({ request: row.request, expect: row.expect, decision: row.decision, comment: row.comment });
+    }
+  }
+
   const report = {
-    ok: diffs.length === 0,
+    ok: diffs.length === 0 && expectFailures.length === 0,
     engine: uboModule,
     baseline: baselineArg.split(',').map(s => path.resolve(s.trim())).filter(Boolean),
     candidate: path.resolve(candidate),
@@ -67,6 +75,8 @@ async function main() {
     same,
     diffs: diffs.length,
     diffSamples: diffs.slice(0, 200),
+    expectFailures: expectFailures.length,
+    expectFailureSamples: expectFailures.slice(0, 200),
   };
   const payload = JSON.stringify(report, null, 2);
   if (outPath) {
@@ -74,7 +84,7 @@ async function main() {
     await fs.writeFile(path.resolve(outPath), payload + '\n', 'utf8');
   }
   console.log(payload);
-  if (diffs.length > 0) process.exit(1);
+  if (diffs.length > 0 || expectFailures.length > 0) process.exit(1);
 }
 
 main().catch((err) => { console.error(String(err && err.stack || err)); process.exit(1); });

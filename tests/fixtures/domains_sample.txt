@@ -1,0 +1,3 @@
+# domains
+ads.example.net
+tracker.example.net
