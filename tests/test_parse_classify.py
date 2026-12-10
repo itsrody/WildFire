@@ -148,6 +148,44 @@ def test_adguard_non_scriptlet_js_injection_marked_unknown():
     assert r.type == RuleType.UNKNOWN
     assert r.meta.get("adguard_js_injection") is True
 
+def test_hosts_line_detected_but_not_auto_activated_in_abp_stream():
+    # Converting unknown hosts-like lines in ABP streams can activate inert content; keep report-only.
+    text = "0.0.0.0 ads.example.com\n127.0.0.1 tracker.example.org # comment\n"
+    rules = []
+    for r in parse_source(make_result(text, kind='abp')):
+        r = classify_rule(r)
+        r = rewrite_rule(r)
+        r = classify_rule(r)
+        r = normalize_rule(r)
+        rules.append(r)
+    by = {r.text: r for r in rules if r.text}
+    assert "0.0.0.0 ads.example.com" in by
+    assert by["0.0.0.0 ads.example.com"].type == RuleType.UNKNOWN
+    # hosts-kind parsing still converts (parser responsibility)
+    hosts = [classify_rule(normalize_rule(x)) for x in parse_source(make_result("0.0.0.0 ads.example.com\n", kind='hosts'))]
+    assert any(r.text == "||ads.example.com^" for r in hosts)
+
+
+def test_wildcard_collapse_rewrite_safe():
+    text = "||example.com/**/ads/*.js^$script,third-party\n"
+    r = parse_source(make_result(text))[0]
+    r = classify_rule(r)
+    r = rewrite_rule(r)
+    r = classify_rule(r)
+    r = normalize_rule(r)
+    assert r.text == "||example.com/*/ads/*.js^$3p,script"
+    assert r.meta.get('wildcard') is True
+
+
+def test_abp_option_aliases_rewritten():
+    text = "@@||example.com^$xmlhttprequest,first-party\n"
+    r = parse_source(make_result(text))[0]
+    r = classify_rule(r)
+    r = rewrite_rule(r)
+    r = classify_rule(r)
+    r = normalize_rule(r)
+    assert r.text == "@@||example.com^$1p,xhr"
+
 
 from wildfire.pipeline.analyze import analyze
 

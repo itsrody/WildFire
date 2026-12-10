@@ -97,6 +97,8 @@ def classify_rule(rule: Rule) -> Rule:
 
     if any(tok in text for tok in ("||", "^", "$", "|http", "|https", "://")) or text.startswith("|"):
         rule.type = RuleType.NETWORK_BLOCK
+        if "*" in text:
+            rule.meta["wildcard"] = True
         return rule
 
     # common ABP path/pattern forms (seen in uBO lists): /path..., /path$opts, /path|
@@ -111,6 +113,8 @@ def classify_rule(rule: Rule) -> Rule:
     if " " not in text and not text.startswith("!") and any(c in text for c in (".", "/", "^", "*", "?", "=", "&", "|")):
         rule.type = RuleType.NETWORK_BLOCK
         rule.meta["pattern_fallback"] = True
+        if "*" in text:
+            rule.meta["wildcard"] = True
         return rule
 
     # last resort

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+
 from ..models import FetchResult, Rule, RuleType
 
 
@@ -84,7 +86,8 @@ def parse_source(result: FetchResult) -> list[Rule]:
 
         # abp / ubo
         if stripped.startswith("!"):
-            # pre-parsing directives are structural and must be preserved in order
+            # pre-parsing directives are structural and must be preserved in order.
+            # Treat all !# lines as directives to avoid moving/merging them.
             if stripped.startswith("!#"):
                 rules.append(
                     Rule(

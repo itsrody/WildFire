@@ -4,7 +4,7 @@ import re
 from collections import Counter, defaultdict
 
 from ..models import Rule, RuleType
-from .rewrite import detect_adguard_leftovers
+from .rewrite import detect_adguard_leftovers, detect_rewrite_candidates
 
 
 def _network_key(rule: Rule) -> str:
@@ -54,6 +54,9 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
         "adguard_js_injection_rules": 0,
         "adguard_html_filtering_rules": 0,
         "adguard_specific_option_rules": 0,
+        "hosts_line_leftovers": 0,
+        "wildcard_redundant_sequences": 0,
+        "abp_legacy_option_aliases": 0,
     }
     lint_examples: dict[str, list[str]] = {k: [] for k in lint.keys()}
 
@@ -81,6 +84,16 @@ def analyze(rules: list[Rule], *, source_ids: list[str] | None = None) -> dict:
             ("adguard_specific_option", "adguard_specific_option_rules"),
         ]:
             if ag.get(k):
+                lint[lint_key] += 1
+                if len(lint_examples[lint_key]) < 20:
+                    lint_examples[lint_key].append(text)
+        rc = detect_rewrite_candidates(text)
+        for k, lint_key in [
+            ("hosts_line_candidate", "hosts_line_leftovers"),
+            ("wildcard_redundant_sequence", "wildcard_redundant_sequences"),
+            ("abp_legacy_option_alias", "abp_legacy_option_aliases"),
+        ]:
+            if rc.get(k):
                 lint[lint_key] += 1
                 if len(lint_examples[lint_key]) < 20:
                     lint_examples[lint_key].append(text)

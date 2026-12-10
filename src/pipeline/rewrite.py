@@ -4,6 +4,10 @@ import re
 
 from ..models import Rule, RuleType
 
+_HOSTS_LINE_RE = re.compile(r"^(?P<ip>0\.0\.0\.0|127\.0\.0\.1|::1?|::0)\s+(?P<host>[^\s#]+)(?:\s+.*)?$")
+_DOMAIN_RE = re.compile(r"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}\.?$")
+
+
 # AdGuard scriptlet syntax:
 #   example.com#%#//scriptlet('name', 'arg1')
 #   example.com#@%#//scriptlet('name')
@@ -144,7 +148,7 @@ _NETWORK_OPTION_ALIASES = {
 
 
 def _rewrite_network_options(text: str) -> tuple[str | None, dict | None]:
-    if "$" not in text or text.startswith("/") and text.endswith("/"):
+    if "$" not in text or (text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text)))):
         return None, None
     left, sep, right = text.rpartition("$")
     if not right or not re.fullmatch(r"[~a-zA-Z0-9_.,|=*~!:/-]+", right):
@@ -205,11 +209,96 @@ def detect_adguard_leftovers(text: str) -> dict[str, bool]:
         "adguard_html_filtering": ("$$" in text and not text.startswith("!")),
         "adguard_specific_option": bool(re.search(rf"(^|[, $])({'|'.join(_ADGUARD_SPECIFIC_OPTIONS)})=", text)),
     }
+
+
+def detect_rewrite_candidates(text: str) -> dict[str, bool]:
+    """Detect ABP/hosts/wildcard patterns that rewrite module can/could normalize.
+
+    Report-only signals for analyze; helps validate rewrite coverage.
+    """
+    # hosts line candidate (in mixed ABP streams)
+    hosts = bool(_HOSTS_LINE_RE.match(text.strip()))
+    # redundant wildcard sequence in pattern portion
+    pattern = text.rsplit("$", 1)[0] if "$" in text and not (text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text)))) else text
+    redundant_wildcard = ("**" in pattern) and not _has_cosmetic_marker_like(text) and not (text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text))))
+    # ABP legacy option aliases present
+    abp_alias = False
+    if "$" in text and not (text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text)))):
+        _, _, right = text.rpartition("$")
+        if right:
+            toks = [p.strip().lower() for p in right.split(",") if p.strip()]
+            abp_alias = any(t in {"doc", "xmlhttprequest", "third-party", "~third-party", "first-party", "~first-party"} for t in toks) or any(t.startswith("doc=") for t in toks)
+    return {
+        "hosts_line_candidate": hosts,
+        "wildcard_redundant_sequence": redundant_wildcard,
+        "abp_legacy_option_alias": abp_alias,
+    }
+def _rewrite_hosts_line(text: str) -> tuple[str | None, dict | None]:
+    """Rewrite hosts-file style line to uBO/ABP network host rule.
+
+    Safe conversion: hosts entry blocks a hostname. Canonical uBO form is ||host^.
+    """
+    m = _HOSTS_LINE_RE.match(text.strip())
+    if not m:
+        return None, None
+    host = m.group("host").lower().rstrip('.')
+    if host in {"localhost", "localhost.localdomain", "local", "broadcasthost", "ip6-localhost", "ip6-loopback"}:
+        return None, {"rewrite": "hosts_line", "applied": False, "reason": "local_host"}
+    if not _DOMAIN_RE.match(host):
+        return None, None
+    return f"||{host}^", {"rewrite": "hosts_line", "applied": True, "from": "hosts"}
+
+
+def _rewrite_abp_legacy_option_aliases(text: str) -> tuple[str | None, dict | None]:
+    """Rewrite legacy ABP option names to uBO-native/canonical aliases when equivalent.
+
+    Only touches the option token names; never pattern/regex body.
+    """
+    # Reuse network option alias rewriting (already conservative).
+    return _rewrite_network_options(text)
+
+
+def _rewrite_wildcard_rule(text: str) -> tuple[str | None, dict | None]:
+    """Normalize only provably-safe wildcard redundancies.
+
+    We intentionally DO NOT remove/alter meaningful wildcards. For now this only
+    collapses consecutive '*' characters outside regex network rules and outside
+    cosmetic rules, which is semantically equivalent for URL pattern matching.
+    """
+    if not text or text.startswith("!") or _has_cosmetic_marker_like(text):
+        return None, None
+    if text.startswith("/") and (text.endswith("/") or bool(re.search(r"/\$[~a-zA-Z0-9_,=|.*:-]+$", text))):
+        return None, None
+    if "**" not in text:
+        return None, None
+    # don't touch option payload after $ except left side pattern; but easier split
+    if "$" in text:
+        pattern, opts = text.rsplit("$", 1)
+    else:
+        pattern, opts = text, None
+    new_pattern = re.sub(r"\*{2,}", "*", pattern)
+    if new_pattern == pattern:
+        return None, None
+    rewritten = new_pattern if opts is None else new_pattern + "$" + opts
+    return rewritten, {"rewrite": "wildcard_collapse", "applied": True}
+
+
+def _has_cosmetic_marker_like(text: str) -> bool:
+    # cheap guard to avoid touching cosmetic rules in wildcard rewrite
+    for m in ("#@%#", "#%#", "#@$?#", "#$?#", "#@?#", "#@#$#", "#@##", "#@#", "##+js(", "#@#+js(", "#$#", "#?#", "##"):
+        idx = text.find(m)
+        if idx > 0 and text[idx - 1] != ":":
+            return True
+        if idx == 0:
+            return True
+    return False
+
+
 def rewrite_rule(rule: Rule) -> Rule:
-    """Rewrite AdGuard-specific syntax to native uBO syntax when safely equivalent.
+    """Rewrite AdGuard/ABP/hosts/wildcard syntax to native uBO-safe canonical forms.
 
     Conservative by design: only mechanical, semantics-preserving rewrites.
-    Unknown/unsupported AdGuard syntax is left untouched and annotated in meta.
+    Unknown/unsupported syntax is left untouched and annotated in meta.
     """
     if rule.type in {RuleType.COMMENT, RuleType.METADATA, RuleType.DIRECTIVE, RuleType.EMPTY}:
         return rule
@@ -222,17 +311,26 @@ def rewrite_rule(rule: Rule) -> Rule:
     if info:
         rewrites.append(info)
     if rewritten:
-        rule.meta["original_before_rewrite"] = text
+        rule.meta.setdefault("original_before_rewrite", rule.text)
         text = rewritten
         rule.text = text
 
-    # 2) Network option aliases (safe)
-    rewritten2, info2 = _rewrite_network_options(text)
+    # 3) ABP/uBO option alias normalization (safe)
+    rewritten2, info2 = _rewrite_abp_legacy_option_aliases(text)
     if info2:
         rewrites.append(info2)
     if rewritten2:
         rule.meta.setdefault("original_before_rewrite", rule.text)
         text = rewritten2
+        rule.text = text
+
+    # 4) Wildcard-only safe cleanup (conservative)
+    rewritten3, info3 = _rewrite_wildcard_rule(text)
+    if info3:
+        rewrites.append(info3)
+    if rewritten3:
+        rule.meta.setdefault("original_before_rewrite", rule.text)
+        text = rewritten3
         rule.text = text
 
         # 3) Mark known AdGuard-only/unsupported syntaxes (no rewrite)
