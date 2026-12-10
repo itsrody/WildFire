@@ -1,0 +1,41 @@
+# Wildfire
+
+Wildfire builds an optimized, deduplicated, well-indexed filter list for **uBlock Origin** by fetching, analyzing, classifying, and merging third-party filter sources.
+
+## Status
+
+Early MVP scaffold:
+- config-driven source manifest (`sources.yaml`)
+- async fetch with on-disk cache (ETag / Last-Modified)
+- parse + normalize + classify (ABP/uBO network & cosmetic basics, hosts, domains)
+- exact dedupe with provenance
+- deterministic indexed output + JSON report
+- CLI
+
+## Quick start
+
+```bash
+# with uv
+uv venv
+uv pip install -e '.[dev]'
+
+# run a build
+uv run wildfire build --config sources.yaml --out dist/filter.txt --report dist/report.json
+```
+
+## Config
+
+See `sources.yaml` for the source manifest format.
+
+## Development
+
+```bash
+uv run pytest
+uv run ruff check src tests
+```
+
+## Notes
+
+- Correctness over aggression: normalization/dedupe only when semantics are preserved.
+- Builds are deterministic for the same inputs/config.
+- Real uBlock Origin verification harness is planned under `tests/ubo/` (parse/load + differential decision tests against a pinned uBO commit).
