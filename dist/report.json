@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T16:24:51Z",
+  "generated_at": "2026-12-11T19:39:33Z",
   "generator": "wildfire",
   "output": "dist/filter.txt",
   "sources": [
@@ -161,12 +161,12 @@
       "url": "https://ublockorigin.github.io/uAssets/filters/filters.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:38.310983+00:00",
-      "content_hash": "a501346d547805d83a456ab18a3f16dd209500cd707507e10e7af3d4458f836d",
-      "etag": "W/\"6b1ababa-6f234\"",
-      "last_modified": "Thu, 10 Dec 2026 14:44:10 GMT",
-      "bytes": 455220,
-      "lines": 10497,
+      "fetched_at": "2026-12-11T19:38:36.119169+00:00",
+      "content_hash": "1cab5cf7b057db0f81403c5e020fabbc88dc8cf68c94b46d7f1cdcf550e65d44",
+      "etag": "W/\"6b1c3af0-6f20b\"",
+      "last_modified": "Fri, 11 Dec 2026 18:03:28 GMT",
+      "bytes": 455179,
+      "lines": 10496,
       "error": null
     },
     {
@@ -175,10 +175,10 @@
       "url": "https://ublockorigin.github.io/uAssets/filters/badware.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:38.301889+00:00",
+      "fetched_at": "2026-12-11T19:38:36.121725+00:00",
       "content_hash": "2ae484f9a208cbcaa01de4c31ccf0831ca3526e4b00adfd9d1e84ec1859b687b",
-      "etag": "W/\"6b1ababa-41456\"",
-      "last_modified": "Thu, 10 Dec 2026 14:44:10 GMT",
+      "etag": "W/\"6b1c3af4-41456\"",
+      "last_modified": "Fri, 11 Dec 2026 18:03:32 GMT",
       "bytes": 267350,
       "lines": 6881,
       "error": null
@@ -189,12 +189,12 @@
       "url": "https://ublockorigin.github.io/uAssets/filters/privacy.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:38.322545+00:00",
-      "content_hash": "40e503d4bdca76900d58cd3509abf228f7aff793a3aeaaad3cc6f0696455df94",
-      "etag": "W/\"6b1ababa-2d76f\"",
-      "last_modified": "Thu, 10 Dec 2026 14:44:10 GMT",
-      "bytes": 186223,
-      "lines": 3451,
+      "fetched_at": "2026-12-11T19:38:36.092732+00:00",
+      "content_hash": "e0ea222bef59c775041cc3763a6a7b7f41c12b6799aa37a69062935b08cefe04",
+      "etag": "W/\"6b1c3af6-2d732\"",
+      "last_modified": "Fri, 11 Dec 2026 18:03:34 GMT",
+      "bytes": 186162,
+      "lines": 3449,
       "error": null
     },
     {
@@ -203,12 +203,12 @@
       "url": "https://ublockorigin.github.io/uAssets/filters/quick-fixes.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:38.282739+00:00",
-      "content_hash": "4d0341a314d0eacb07bbb4c145a858ecda8b34726d6c03bf1d9679441d098f15",
-      "etag": "W/\"6b1ababa-130cf\"",
-      "last_modified": "Thu, 10 Dec 2026 14:44:10 GMT",
-      "bytes": 78031,
-      "lines": 583,
+      "fetched_at": "2026-12-11T19:38:36.087312+00:00",
+      "content_hash": "23259b845fc83f34d72a28d9efe3050469a78f7a63b11a10b4c5a170117f517e",
+      "etag": "W/\"6b1c3af0-1303a\"",
+      "last_modified": "Fri, 11 Dec 2026 18:03:28 GMT",
+      "bytes": 77882,
+      "lines": 580,
       "error": null
     },
     {
@@ -217,12 +217,12 @@
       "url": "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:39.075307+00:00",
-      "content_hash": "e0293a0942fddf7d3e2b285d51f0921af26b18a43d62b2fcf5b5312534a6182b",
+      "fetched_at": "2026-12-11T19:38:36.813049+00:00",
+      "content_hash": "c33294146eb19ec51976213413ca60d45f5bdc74885e7fc0dc3dd30484969aea",
       "etag": null,
-      "last_modified": "Thu, 10 Dec 2026 10:32:37 GMT",
-      "bytes": 95939,
-      "lines": 3596,
+      "last_modified": "Fri, 11 Dec 2026 08:29:11 GMT",
+      "bytes": 95793,
+      "lines": 3590,
       "error": null
     },
     {
@@ -231,12 +231,12 @@
       "url": "https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-online.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:38.927391+00:00",
-      "content_hash": "fba5409d71b94482e9265b6f18b902dd059c69219ef1a4028700a0fb10842e9f",
-      "etag": "\"7f0b1dd5a2284a1f7529cfbcb49fad8c82990a8047ee25b61e09bf7ff7a6a180-gzip\"",
-      "last_modified": "Thu, 10 Dec 2026 12:31:51 GMT",
-      "bytes": 21401547,
-      "lines": 203652,
+      "fetched_at": "2026-12-11T19:38:36.526337+00:00",
+      "content_hash": "cf6f3ba8200751e1918c2122961fb30b397b7620758e6589ce5ffaaec58cd390",
+      "etag": "\"a723af9d9577d6a159dcaf2c5887d573cab66cf5c469bd56ffc403358afea8c4-gzip\"",
+      "last_modified": "Fri, 11 Dec 2026 12:31:47 GMT",
+      "bytes": 21410619,
+      "lines": 203736,
       "error": null
     },
     {
@@ -245,12 +245,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/2_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:39.905195+00:00",
-      "content_hash": "06f4f4e5da8562294612417417a897c20f7ba6494ab966e8e50f6d5c16fe8128",
-      "etag": "W/\"0d060d543d81c1111a8f738eac3f2fec\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:05 GMT",
-      "bytes": 2239437,
-      "lines": 44159,
+      "fetched_at": "2026-12-11T19:38:38.194906+00:00",
+      "content_hash": "8a5b25424dd740501d1a82ad38decf2dfd92f98b0381eb8106ae2789ad38b709",
+      "etag": "W/\"337b92e80fbc4f7ce81f886c5a28ad63\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:32 GMT",
+      "bytes": 2251643,
+      "lines": 44411,
       "error": null
     },
     {
@@ -259,12 +259,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/3_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:40.111648+00:00",
-      "content_hash": "91d55f4c97d4eed278b3d10ba0c8707987fd3617d7d8d0a33bfac0485c3dd0ac",
-      "etag": "W/\"6ecb7b2a7b5faa41d99ca0f9063c17ed\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:12 GMT",
-      "bytes": 17822465,
-      "lines": 532184,
+      "fetched_at": "2026-12-11T19:38:37.533478+00:00",
+      "content_hash": "b4ad32e768e4068048e893eeafff418e2f358a893c5e47a864e018f2f1db494d",
+      "etag": "W/\"d1bdde61388607a51db1f047843563e8\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:39 GMT",
+      "bytes": 17824865,
+      "lines": 532204,
       "error": null
     },
     {
@@ -273,12 +273,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/14_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:39.844583+00:00",
-      "content_hash": "ab0c1760e20a6e7b8ecd957d4b71dd541ddc10e566140a6938e9d9145748a375",
-      "etag": "W/\"a105d6a85b443ad4a91779f48ade4f9b\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:04 GMT",
-      "bytes": 2114495,
-      "lines": 33378,
+      "fetched_at": "2026-12-11T19:38:37.340002+00:00",
+      "content_hash": "76e09801b2ca5a988aa1feb21a98a2cca39127e984f03dae0ef253b9121475a7",
+      "etag": "W/\"e39d8148843e69ec51fa2e40ac77d595\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:30 GMT",
+      "bytes": 2122908,
+      "lines": 33450,
       "error": null
     },
     {
@@ -287,12 +287,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/118_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:39.798506+00:00",
-      "content_hash": "16238b3321ac6c0e639106fec52e4c4bdb0f455cd001ff615adcd11bc50c7bef",
-      "etag": "W/\"2cac513a8bdaf0054563fb6bb7842e20\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:03 GMT",
-      "bytes": 692366,
-      "lines": 27435,
+      "fetched_at": "2026-12-11T19:38:37.663488+00:00",
+      "content_hash": "72c2b625dcb5b0d7079fb3a7a0b9e22af70abc70bba2c231252190c69cd47a00",
+      "etag": "W/\"6b7e893b646c117573f12491aec1a94b\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:29 GMT",
+      "bytes": 701043,
+      "lines": 27779,
       "error": null
     },
     {
@@ -301,12 +301,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/122_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:39.867964+00:00",
-      "content_hash": "e09735accfa246d2cb036f77c7cacb2dabdcc0b4c985e71c5053312460d29baa",
-      "etag": "W/\"a20efe0faa926387a09ba934f9f396e5\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:04 GMT",
-      "bytes": 1042718,
-      "lines": 17256,
+      "fetched_at": "2026-12-11T19:38:38.052540+00:00",
+      "content_hash": "531d852ed829ffc1d82c6eb776b293c250357c14c5254ab42cd4abd68528e7d8",
+      "etag": "W/\"303fbfa632f8cebafb934d72dfb9fee1\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:32 GMT",
+      "bytes": 1043444,
+      "lines": 17260,
       "error": null
     },
     {
@@ -315,10 +315,10 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/208_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:39.890490+00:00",
+      "fetched_at": "2026-12-11T19:38:37.756409+00:00",
       "content_hash": "14217a906c5284c36a721f9d9d9f132844511b79f347eb3c949be8c6f561ad6a",
       "etag": "W/\"ce63eeae588f1869a6ddaf9264deeda3\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:04 GMT",
+      "last_modified": "Fri, 11 Dec 2026 18:54:31 GMT",
       "bytes": 2545966,
       "lines": 24528,
       "error": null
@@ -329,12 +329,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/255_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:40.604913+00:00",
-      "content_hash": "6f91f6ac16908d86d841309b2df8b4fd46dd596e99adebb597b2c6e558e1fadd",
-      "etag": "W/\"4188adedd3c159d92189bb95c15d82f4\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:04 GMT",
-      "bytes": 2629967,
-      "lines": 80766,
+      "fetched_at": "2026-12-11T19:38:38.518348+00:00",
+      "content_hash": "fedd9247241647e814a52055e105e9c868762ccd6c4e20073c5d2d93537ade31",
+      "etag": "W/\"920b749bf4ddb0f89cf3a322cb332082\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:31 GMT",
+      "bytes": 2638678,
+      "lines": 81022,
       "error": null
     },
     {
@@ -343,12 +343,12 @@
       "url": "https://filters.adtidy.org/extension/ublock/filters/256_optimized.txt",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:40.476441+00:00",
-      "content_hash": "8272072a752d39c9179e22e89ec655642548c0ae8a3749e45c5c62e0ac95bc4a",
-      "etag": "W/\"18b46123a8db13646ef56a36c5fc7b2f\"",
-      "last_modified": "Thu, 10 Dec 2026 15:51:03 GMT",
-      "bytes": 38232,
-      "lines": 1884,
+      "fetched_at": "2026-12-11T19:38:38.197738+00:00",
+      "content_hash": "7bdfa21115da2489cca4058f91c39f01cb43b376909c02c1aa7fc0100c69de59",
+      "etag": "W/\"88e384f35115b652a78aa4c454b4261e\"",
+      "last_modified": "Fri, 11 Dec 2026 18:54:31 GMT",
+      "bytes": 38297,
+      "lines": 1888,
       "error": null
     },
     {
@@ -357,7 +357,7 @@
       "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling/hosts",
       "status": 200,
       "from_cache": false,
-      "fetched_at": "2026-12-10T16:23:40.273537+00:00",
+      "fetched_at": "2026-12-11T19:38:38.154837+00:00",
       "content_hash": "8c47b7651a8e4fc129554bb667656e7f05d3d351253ac04c67763ddc2e64c33d",
       "etag": "W/\"8596182378986ec5fcbd2f3be8e4c12bc64857e011233086b43ec9f8c520d42f\"",
       "last_modified": null,
@@ -369,13 +369,13 @@
   "parse": {
     "sources": {
       "ublock-filters": {
-        "parsed": 10498,
+        "parsed": 10497,
         "by_type": {
           "metadata": 6,
           "comment": 2571,
           "empty": 1951,
           "network_block": 971,
-          "cosmetic_scriptlet": 2361,
+          "cosmetic_scriptlet": 2360,
           "directive": 82,
           "cosmetic_element": 1813,
           "network_allow": 743
@@ -395,11 +395,11 @@
         }
       },
       "ublock-privacy": {
-        "parsed": 3452,
+        "parsed": 3450,
         "by_type": {
           "metadata": 6,
-          "comment": 1072,
-          "empty": 512,
+          "comment": 1071,
+          "empty": 511,
           "network_block": 1464,
           "cosmetic_element": 32,
           "cosmetic_scriptlet": 301,
@@ -408,95 +408,95 @@
         }
       },
       "ublock-quick-fixes": {
-        "parsed": 584,
+        "parsed": 581,
         "by_type": {
           "metadata": 6,
-          "comment": 131,
-          "empty": 49,
+          "comment": 130,
+          "empty": 48,
           "network_allow": 22,
-          "cosmetic_element": 90,
+          "cosmetic_element": 89,
           "directive": 32,
           "cosmetic_scriptlet": 171,
           "network_block": 83
         }
       },
       "peter-lowe": {
-        "parsed": 3597,
+        "parsed": 3591,
         "by_type": {
           "comment": 15,
-          "network_block": 3581,
+          "network_block": 3575,
           "empty": 1
         }
       },
       "urlhaus": {
-        "parsed": 203653,
+        "parsed": 203737,
         "by_type": {
           "metadata": 4,
           "comment": 2,
-          "network_block": 203646,
+          "network_block": 203730,
           "empty": 1
         }
       },
       "adguard-base-ubo": {
-        "parsed": 44159,
+        "parsed": 44411,
         "by_type": {
-          "comment": 1355,
+          "comment": 1359,
           "metadata": 6,
-          "network_block": 22971,
-          "network_allow": 2804,
+          "network_block": 23148,
+          "network_allow": 2792,
           "directive": 44,
-          "cosmetic_scriptlet": 4431,
-          "cosmetic_element": 12523,
-          "unknown": 25
+          "cosmetic_scriptlet": 4432,
+          "cosmetic_element": 12603,
+          "unknown": 27
         }
       },
       "adguard-tracking-protection-ubo": {
-        "parsed": 532184,
+        "parsed": 532204,
         "by_type": {
           "comment": 45,
           "metadata": 6,
-          "cosmetic_scriptlet": 460,
-          "cosmetic_element": 330,
-          "network_block": 529036,
+          "cosmetic_scriptlet": 464,
+          "cosmetic_element": 331,
+          "network_block": 529051,
           "network_allow": 2302,
           "directive": 5
         }
       },
       "adguard-annoyances-ubo": {
-        "parsed": 33378,
+        "parsed": 33450,
         "by_type": {
           "comment": 586,
           "metadata": 6,
           "directive": 52,
-          "cosmetic_element": 25511,
-          "network_block": 2495,
+          "cosmetic_element": 25573,
+          "network_block": 2497,
           "unknown": 5,
           "cosmetic_scriptlet": 3603,
-          "network_allow": 1120
+          "network_allow": 1128
         }
       },
       "easyprivacy-optimized-ubo": {
-        "parsed": 27435,
+        "parsed": 27779,
         "by_type": {
           "comment": 2,
           "metadata": 6,
-          "network_block": 27147,
+          "network_block": 27488,
           "unknown": 1,
           "cosmetic_element": 6,
-          "network_allow": 233,
-          "cosmetic_scriptlet": 40
+          "network_allow": 232,
+          "cosmetic_scriptlet": 44
         }
       },
       "fanboy-annoyances-optimized-ubo": {
-        "parsed": 17256,
+        "parsed": 17260,
         "by_type": {
           "comment": 2,
           "metadata": 6,
           "network_block": 1368,
-          "cosmetic_element": 10237,
+          "cosmetic_element": 10243,
           "cosmetic_scriptlet": 5500,
           "unknown": 9,
-          "network_allow": 134
+          "network_allow": 132
         }
       },
       "online-malicious-url-blocklist-ubo": {
@@ -508,19 +508,19 @@
         }
       },
       "phishing-url-blocklist-ubo": {
-        "parsed": 80766,
+        "parsed": 81022,
         "by_type": {
-          "comment": 40381,
+          "comment": 40509,
           "metadata": 6,
-          "network_block": 40379
+          "network_block": 40507
         }
       },
       "scam-blocklist-durablenapkin-ubo": {
-        "parsed": 1884,
+        "parsed": 1888,
         "by_type": {
-          "comment": 940,
+          "comment": 942,
           "metadata": 6,
-          "network_block": 938
+          "network_block": 940
         }
       },
       "stevenblack-fakenews-gambling": {
@@ -533,18 +533,18 @@
         }
       }
     },
-    "total_parsed": 1094148
+    "total_parsed": 1095172
   },
   "dedupe": {
-    "input_rules": 1094148,
-    "deduped_duplicates": 54137,
-    "unique_rules": 981091,
+    "input_rules": 1095172,
+    "deduped_duplicates": 54466,
+    "unique_rules": 981656,
     "directives_kept": 302,
     "duplicates_by_type": {
       "network_allow": 109,
-      "network_block": 48994,
-      "cosmetic_scriptlet": 2867,
-      "cosmetic_element": 2166,
+      "network_block": 49318,
+      "cosmetic_scriptlet": 2871,
+      "cosmetic_element": 2167,
       "unknown": 1
     },
     "collapsed_examples": [
@@ -630,6 +630,13 @@
         "duplicate": "||yandexmetrica.com^",
         "kept_source": "ublock-privacy",
         "duplicate_source": "peter-lowe",
+        "type": "network_block"
+      },
+      {
+        "kept": "||unfoldedtrade.com^",
+        "duplicate": "||unfoldedtrade.com^",
+        "kept_source": "adguard-base-ubo",
+        "duplicate_source": "adguard-base-ubo",
         "type": "network_block"
       },
       {
@@ -890,49 +897,42 @@
         "kept_source": "ublock-filters",
         "duplicate_source": "adguard-base-ubo",
         "type": "cosmetic_element"
-      },
-      {
-        "kept": "||pussyspace.$image",
-        "duplicate": "||pussyspace.$image",
-        "kept_source": "ublock-filters",
-        "duplicate_source": "adguard-base-ubo",
-        "type": "network_block"
       }
     ]
   },
   "analysis": {
-    "total_rules": 981091,
+    "total_rules": 981656,
     "by_type": {
-      "network_block": 911266,
-      "cosmetic_element": 48495,
-      "cosmetic_scriptlet": 14023,
-      "network_allow": 7261,
-      "unknown": 46
+      "network_block": 911685,
+      "cosmetic_element": 48642,
+      "cosmetic_scriptlet": 14027,
+      "network_allow": 7254,
+      "unknown": 48
     },
     "by_category": {
-      "tracking": 531068,
-      "malware": 254908,
-      "multipurpose": 139858,
-      "annoyance": 44837,
-      "privacy": 6840,
-      "ads": 3580
+      "tracking": 531090,
+      "malware": 255132,
+      "multipurpose": 140106,
+      "annoyance": 44915,
+      "privacy": 6839,
+      "ads": 3574
     },
     "by_source": {
-      "adguard-annoyances-ubo": 32598,
-      "adguard-base-ubo": 41977,
-      "adguard-tracking-protection-ubo": 531068,
-      "easyprivacy-optimized-ubo": 5033,
-      "fanboy-annoyances-optimized-ubo": 12239,
-      "online-malicious-url-blocklist-ubo": 5246,
-      "peter-lowe": 3580,
-      "phishing-url-blocklist-ubo": 40352,
-      "scam-blocklist-durablenapkin-ubo": 923,
-      "stevenblack-fakenews-gambling": 91630,
+      "adguard-annoyances-ubo": 32670,
+      "adguard-base-ubo": 42221,
+      "adguard-tracking-protection-ubo": 531090,
+      "easyprivacy-optimized-ubo": 5032,
+      "fanboy-annoyances-optimized-ubo": 12245,
+      "online-malicious-url-blocklist-ubo": 5256,
+      "peter-lowe": 3574,
+      "phishing-url-blocklist-ubo": 40480,
+      "scam-blocklist-durablenapkin-ubo": 925,
+      "stevenblack-fakenews-gambling": 91636,
       "ublock-badware": 4741,
-      "ublock-filters": 5886,
+      "ublock-filters": 5885,
       "ublock-privacy": 1807,
-      "ublock-quick-fixes": 365,
-      "urlhaus": 203646
+      "ublock-quick-fixes": 364,
+      "urlhaus": 203730
     },
     "invalid_count": 0,
     "invalid": [],
@@ -973,8 +973,8 @@
       },
       {
         "base_pattern": "*",
-        "variant_count": 235,
-        "block_variants": 224,
+        "variant_count": 234,
+        "block_variants": 223,
         "allow_variants": 11,
         "examples": [
           "*$domain=aranzulla.it,redirect-rule=noopjs,script",
@@ -1001,8 +1001,8 @@
       },
       {
         "base_pattern": "",
-        "variant_count": 192,
-        "block_variants": 190,
+        "variant_count": 193,
+        "block_variants": 191,
         "allow_variants": 2,
         "examples": [
           "$1p,domain=pussyspace.com|pussyspace.net,frame,redirect=noop.html",
@@ -1071,9 +1071,9 @@
       },
       {
         "base_pattern": "||cdn.cookielaw.org/scripttemplates/otSDKStub.js",
-        "variant_count": 57,
+        "variant_count": 59,
         "block_variants": 1,
-        "allow_variants": 56,
+        "allow_variants": 58,
         "examples": [
           "||cdn.cookielaw.org/scripttemplates/otSDKStub.js$domain=ads.spotify.com,redirect=noop.js,script",
           "@@||cdn.cookielaw.org/scripttemplates/otSDKStub.js$domain=aldi.hu|aldi.it|aldi-suisse.ch|aldi-sued.de",
@@ -1085,9 +1085,9 @@
       },
       {
         "base_pattern": "||cdn.cookielaw.org/consent/*.json",
-        "variant_count": 47,
+        "variant_count": 48,
         "block_variants": 0,
-        "allow_variants": 47,
+        "allow_variants": 48,
         "examples": [
           "@@||cdn.cookielaw.org/consent/*.json$domain=20min.ch",
           "@@||cdn.cookielaw.org/consent/*.json$domain=acrobat.adobe.com",
@@ -1099,9 +1099,9 @@
       },
       {
         "base_pattern": "||securepubads.g.doubleclick.net/tag/js/gpt.js",
-        "variant_count": 47,
+        "variant_count": 48,
         "block_variants": 8,
-        "allow_variants": 39,
+        "allow_variants": 40,
         "examples": [
           "@@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=aternos.org,script",
           "@@||securepubads.g.doubleclick.net/tag/js/gpt.js$domain=gentside.*|ohmymag.*,script",
@@ -1127,9 +1127,9 @@
       },
       {
         "base_pattern": "||consent.cookiebot.com/uc.js",
-        "variant_count": 33,
+        "variant_count": 34,
         "block_variants": 0,
-        "allow_variants": 33,
+        "allow_variants": 34,
         "examples": [
           "@@||consent.cookiebot.com/uc.js$domain=abinbevefes.ru",
           "@@||consent.cookiebot.com/uc.js$domain=adjust.com",
@@ -1141,8 +1141,8 @@
       },
       {
         "base_pattern": "||sdk.privacy-center.org/*/loader.js",
-        "variant_count": 31,
-        "block_variants": 8,
+        "variant_count": 32,
+        "block_variants": 9,
         "allow_variants": 23,
         "examples": [
           "||sdk.privacy-center.org/*/loader.js$domain=decathlon.pl,important,redirect=didomi-loader,script",
@@ -1365,9 +1365,9 @@
       },
       {
         "base_pattern": "||securepubads.g.doubleclick.net/gpt/pubads_impl_*.js",
-        "variant_count": 15,
+        "variant_count": 14,
         "block_variants": 0,
-        "allow_variants": 15,
+        "allow_variants": 14,
         "examples": [
           "@@||securepubads.g.doubleclick.net/gpt/pubads_impl_*.js$domain=flagandcross.com",
           "@@||securepubads.g.doubleclick.net/gpt/pubads_impl_*.js$domain=tetris.com",
@@ -1462,20 +1462,6 @@
         ]
       },
       {
-        "base_pattern": "||reddit.com^",
-        "variant_count": 11,
-        "block_variants": 9,
-        "allow_variants": 2,
-        "examples": [
-          "||reddit.com^$document,removeparam=/deep_link=/",
-          "||reddit.com^$document,removeparam=/web_only=/",
-          "||reddit.com^$document,removeparam=correlation_id",
-          "||reddit.com^$document,removeparam=ref",
-          "||reddit.com^$document,removeparam=ref_campaign",
-          "||reddit.com^$document,removeparam=ref_source"
-        ]
-      },
-      {
         "base_pattern": "||securepubads.g.doubleclick.net/gpt/pubads_impl_",
         "variant_count": 11,
         "block_variants": 0,
@@ -1529,6 +1515,20 @@
           "@@||geolocation.onetrust.com/cookieconsentpub/v1/geo/location$domain=intel.com",
           "@@||geolocation.onetrust.com/cookieconsentpub/v1/geo/location$domain=nbclosangeles.com",
           "@@||geolocation.onetrust.com/cookieconsentpub/v1/geo/location$domain=si.com"
+        ]
+      },
+      {
+        "base_pattern": "||reddit.com^",
+        "variant_count": 10,
+        "block_variants": 8,
+        "allow_variants": 2,
+        "examples": [
+          "||reddit.com^$document,removeparam=/deep_link=/",
+          "||reddit.com^$document,removeparam=/web_only=/",
+          "||reddit.com^$document,removeparam=correlation_id",
+          "||reddit.com^$document,removeparam=ref",
+          "||reddit.com^$document,removeparam=ref_campaign",
+          "||reddit.com^$document,removeparam=ref_source"
         ]
       },
       {
@@ -3442,6 +3442,17 @@
         ]
       },
       {
+        "base_pattern": "||cdn.cookielaw.org/consent/*/OtAutoBlock.js",
+        "variant_count": 3,
+        "block_variants": 1,
+        "allow_variants": 2,
+        "examples": [
+          "||cdn.cookielaw.org/consent/*/OtAutoBlock.js$domain=shop.elsevier.de|otomoto.pl|olx.ro|crkt.com,important",
+          "@@||cdn.cookielaw.org/consent/*/OtAutoBlock.js$domain=blog.playstation.com",
+          "@@||cdn.cookielaw.org/consent/*/OtAutoBlock.js$domain=playstation.com"
+        ]
+      },
+      {
         "base_pattern": "||cdn.ex.co^",
         "variant_count": 3,
         "block_variants": 1,
@@ -3494,17 +3505,6 @@
           "@@||cdn.optimizely.com/js/$domain=account.microsoft.com",
           "@@||cdn.optimizely.com/js/$domain=store-jp.nintendo.com,script",
           "@@||cdn.optimizely.com/js/$domain=zdnet.com"
-        ]
-      },
-      {
-        "base_pattern": "||cdn.petametrics.com^",
-        "variant_count": 3,
-        "block_variants": 1,
-        "allow_variants": 2,
-        "examples": [
-          "@@||cdn.petametrics.com^$domain=mechacomic.jp,script",
-          "@@||cdn.petametrics.com^$domain=meidasnews.com,script",
-          "||cdn.petametrics.com^"
         ]
       }
     ],
@@ -4929,15 +4929,15 @@
     ],
     "lint": {
       "regex_network_rules": 338,
-      "broad_exception_rules": 1063,
-      "exception_rules": 7261,
-      "important_rules": 277,
-      "removeparam_rules": 232,
-      "redirect_rules": 749,
+      "broad_exception_rules": 1060,
+      "exception_rules": 7254,
+      "important_rules": 279,
+      "removeparam_rules": 231,
+      "redirect_rules": 750,
       "csp_rules": 38,
       "replace_rules": 39,
-      "generic_cosmetic_rules": 9434,
-      "scriptlet_rules": 14023,
+      "generic_cosmetic_rules": 9446,
+      "scriptlet_rules": 14027,
       "adguard_scriptlet_unrewritten": 0,
       "adguard_js_injection_rules": 0,
       "adguard_html_filtering_rules": 4,
@@ -5207,13 +5207,13 @@
   "index": {
     "network_block": {
       "title": "Network filters (block)",
-      "count": 911266,
-      "domains": 675285
+      "count": 911685,
+      "domains": 675605
     },
     "cosmetic_scriptlet": {
       "title": "Cosmetic filters (scriptlets / style injection)",
-      "count": 14023,
-      "domains": 11028
+      "count": 14027,
+      "domains": 11029
     },
     "directive": {
       "title": "Preprocessor directives",
@@ -5222,23 +5222,23 @@
     },
     "network_allow": {
       "title": "Network filters (allow / exceptions)",
-      "count": 7261,
-      "domains": 4410
+      "count": 7254,
+      "domains": 4400
     },
     "cosmetic_element": {
       "title": "Cosmetic filters (element hiding)",
-      "count": 48495,
-      "domains": 25939
+      "count": 48642,
+      "domains": 26018
     },
     "unknown": {
       "title": "Unclassified (review)",
-      "count": 46,
+      "count": 48,
       "domains": 4
     }
   },
   "provenance": {
     "note": "Per-rule provenance is retained in-memory during build (origin_sources). Report includes aggregate counts and dedupe samples; full per-rule map can be added as a future artifact.",
-    "kept_rule_count": 981091,
+    "kept_rule_count": 981656,
     "directives_preserved": 302
   },
   "rewrite": {
@@ -5801,8 +5801,8 @@
     ]
   },
   "tokenization": {
-    "network_rules": 918527,
-    "tokenizable_network_rules": 918094,
+    "network_rules": 918939,
+    "tokenizable_network_rules": 918506,
     "untokenizable_network_rules": 433,
     "tokenizable_pct": 99.95,
     "untokenizable_examples": [
@@ -5830,7 +5830,7 @@
     "top_primary_token_buckets": [
       {
         "token": "githubusercontent",
-        "count": 136998
+        "count": 137098
       },
       {
         "token": "email",
@@ -5850,7 +5850,7 @@
       },
       {
         "token": "analytics",
-        "count": 2292
+        "count": 2297
       },
       {
         "token": "discordzapret",
@@ -5878,7 +5878,7 @@
       },
       {
         "token": "tracking",
-        "count": 1015
+        "count": 1016
       },
       {
         "token": "notifications",
@@ -5894,7 +5894,7 @@
       },
       {
         "token": "click",
-        "count": 596
+        "count": 597
       },
       {
         "token": "digital",
@@ -5902,7 +5902,7 @@
       },
       {
         "token": "com",
-        "count": 560
+        "count": 562
       },
       {
         "token": "googletagmanager",
@@ -5910,17 +5910,17 @@
       }
     ],
     "bucket_histogram": {
-      "1": 410277,
-      "2_10": 79029,
-      "11_100": 3063,
+      "1": 410543,
+      "2_10": 79038,
+      "11_100": 3065,
       "101_1000": 127,
       "1001_plus": 13
     },
     "modifier_hotspots": {
       "badfilter": 131,
-      "important": 277,
-      "redirect_or_redirect_rule": 748,
-      "removeparam": 232,
+      "important": 279,
+      "redirect_or_redirect_rule": 749,
+      "removeparam": 231,
       "regex": 21
     }
   },
@@ -5939,7 +5939,7 @@
       "@gorhill/ubo-core"
     ],
     "parse_returncode": 0,
-    "parse_stdout": "{\n  \"ok\": true,\n  \"engine\": \"@gorhill/ubo-core\",\n  \"engineVersion\": \"0.1.30\",\n  \"list\": \"/home/runner/work/WildFire/WildFire/dist/filter.txt\",\n  \"lines\": 982422,\n  \"useListsResult\": null\n}\n",
+    "parse_stdout": "{\n  \"ok\": true,\n  \"engine\": \"@gorhill/ubo-core\",\n  \"engineVersion\": \"0.1.30\",\n  \"list\": \"/home/runner/work/WildFire/WildFire/dist/filter.txt\",\n  \"lines\": 982987,\n  \"useListsResult\": null\n}\n",
     "parse_stderr": "",
     "diff_cmd": [
       "node",
